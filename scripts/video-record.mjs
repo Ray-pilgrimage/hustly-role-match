@@ -14,6 +14,8 @@ if (!scenesPath || !outPath) { console.error('usage: node scripts/video-record.m
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = JSON.parse(readFileSync(scenesPath, 'utf8'));
 const W = 1920, H = 1080, FPS = 30;
+// Optional spec.viewport = CSS size (e.g. 1440x810); it is rendered at W x H device pixels, so text is larger in the video.
+const VW = spec.viewport?.width ?? W, VH = spec.viewport?.height ?? Math.round(VW * H / W);
 const toUrl = u => /^[a-z]+:/i.test(u) ? u : pathToFileURL(resolve(dirname(resolve(scenesPath)), u)).href;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -74,11 +76,12 @@ function overlay() {
 }
 
 const tag = `--vc-recorder=${process.pid}`; // inert switch that lets us find our own Chrome processes
-const browser = await chromium.launch({ channel: 'chrome', args: [tag] });
-const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
+// Headless screencast frames are DIP-sized under emulation alone; the forced scale makes them W x H device pixels.
+const browser = await chromium.launch({ channel: 'chrome', args: [tag, `--force-device-scale-factor=${W / VW}`] });
+const context = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: W / VW, reducedMotion: 'no-preference' });
 await context.addInitScript(overlay);
 const page = await context.newPage();
-let mouse = { x: W * 0.62, y: H * 0.72 };
+let mouse = { x: VW * 0.62, y: VH * 0.72 };
 page.on('domcontentloaded', () => page.evaluate(([x, y]) => window.__vc.place(x, y), [mouse.x, mouse.y]).catch(() => {}));
 
 const loc = sel => page.locator(sel).first();

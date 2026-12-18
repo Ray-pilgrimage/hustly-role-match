@@ -27,3 +27,5 @@ scripts/probe.mjs
 scripts/design-*.cjs
 video/timeline.json
 research/market.md
+drive-ids.txt
+research/index.round1.bak.html

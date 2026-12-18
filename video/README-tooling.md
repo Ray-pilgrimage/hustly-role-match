@@ -35,6 +35,7 @@ Test run: `node scripts/video-record.mjs video/test/scenes.json video/test/raw.m
 }
 ```
 
+- Optional `"viewport": { "width": 1440, "height": 810 }` sets the CSS viewport; it is still rendered at 1920×1080 (deviceScaleFactor 1920/width), so a 1440-wide layout gets 1.33× larger text. Step coordinates are in CSS pixels. Default: 1920×1080 at 1×.
 - `url` is loaded and `before` steps run *before* capture starts, so the video opens on a ready page (no white frames). Use `before` for login, cookie banners, seeding state.
 - A scene lasts at least `minDuration` seconds; if its steps finish early the page idles until then. Set it to roughly the length of that scene's voiceover.
 - Relative URLs resolve against the scenes file's folder.
