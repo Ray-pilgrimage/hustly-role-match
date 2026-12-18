@@ -57,15 +57,15 @@ ul,ol{padding:0;list-style:none}
 .pb-l{display:flex;flex-direction:column;line-height:1.2;flex:none}
 .pb-l b{font-size:12px;font-weight:700;letter-spacing:.02em}
 .pb-l span{font-size:11px;color:var(--mute)}
-.steps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+.steps{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
 .steps::-webkit-scrollbar{display:none}
-.steps button{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 8px;border-radius:9999px;border:1px solid transparent;background:transparent;color:var(--mute-2);font-size:12.5px;font-weight:500;white-space:nowrap}
+.steps button{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 6px;border-radius:9999px;border:1px solid transparent;background:transparent;color:var(--mute-2);font-size:12.5px;font-weight:500;white-space:nowrap}
 .steps button i{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .steps button:hover{background:var(--muted)}
 .steps button[aria-current="step"]{background:var(--pill-bg);color:var(--pill-fg)}
 .steps button[aria-current="step"] i{color:var(--pill-fg)}
-.steps .sep{flex:none;width:1px;background:var(--bar-line);margin:6px 6px}
-.pb-r{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;flex:none;font-size:11.5px}
+.steps .sep{flex:none;width:1px;background:var(--bar-line);margin:6px 4px}
+.pb-r{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;flex:none;font-size:11px}
 .pb-r .who{color:var(--fg);font-weight:600}
 .pb-r .aim{color:var(--mute)}
 .pb-r .aim b{color:var(--brand);font-weight:600}
@@ -409,7 +409,7 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--ring);outline-offs
 .ticks li{display:flex;gap:8px;font-size:13.5px;padding:4px 0}
 .ticks .ic{color:var(--ok);margin-top:3px}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--pill-bg);color:var(--pill-fg);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.toast{position:fixed;right:16px;top:64px;max-width:min(360px,calc(100% - 32px));z-index:50;background:var(--pill-bg);color:var(--pill-fg);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .next{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line-2)}
 .surface.pool .next{border-top-color:var(--p-border)}
 
@@ -459,7 +459,8 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--ring);outline-offs
 }
 @media (max-width:640px){
  .pbar-in{flex-wrap:wrap;gap:4px 12px;padding:6px 12px}
- .pbar{position:static}
+ .pb-l{display:none}
+ .pw{display:flex;flex-direction:column}.pw>*{order:2}.pw>.p-eyebrow,.pw>.p-h1{order:0}.pw>.needs{order:1}
  .steps{order:2;flex-basis:100%}
  .pb-r{flex:1 1 100%;flex-direction:row;gap:2px 10px;align-items:baseline;flex-wrap:wrap}
  .ai{white-space:normal}
@@ -644,7 +645,7 @@ rules:{
    {role:'prod',tags:['Product Thinking','Wireframing'],quote:'present advanced business prototypes',priority:'bắt buộc'},
    {role:'code',tags:['Coding'],quote:'technological innovation',priority:'bắt buộc'},
    {role:'res',tags:['Validation','Research'],quote:'meaningful social impact',priority:'nên có'}],
-  checklist:[{task:'Xác nhận với BTC người đứng tên đội phải học sau đại học',role:'all',due:'2026-12-31',quote:'Graduate student-led startup teams'},
+  checklist:[{task:'Hỏi BTC: người đứng tên đội có bắt buộc học sau đại học không',role:'all',due:'2026-12-31',quote:'Graduate student-led startup teams'},
    {task:'Đăng ký đội trước khi vòng đăng ký đóng',role:'all',due:'2026-12-31',quote:'Round 1: Registration (01/10/2026 – 31/12/2026)'},
    {task:'Viết venture proposal theo ba tiêu chí chấm',role:'pitch',due:'2026-12-31',quote:'submit their venture proposals for evaluation based on innovation, commercial potential, and social impact'},
    {task:'Lập mô hình kinh doanh chứng minh tiềm năng thương mại',role:'fin',due:'2026-12-31',quote:'commercial potential'},
@@ -772,7 +773,7 @@ function kwRules(text){
 }
 
 /* ---------- state ---------- */
-const S0=()=>({step:1,text:SAMPLE,prof:null,profBy:'',open:true,rules:{},rulesBy:{},sel:null,tab:'people',drafts:{},draftBy:{},sent:false,why:{},whyBy:{},accepted:false,applied:false,tasks:{},kept:false,btc:'mit',btcText:{},btcRes:{},btcBy:{},btcFix:{},pushed:false,strengthFrom:null});
+const S0=()=>({step:1,text:SAMPLE,prof:null,profBy:'',open:true,rules:{},rulesBy:{},sel:null,tab:'people',drafts:{},draftBy:{},sent:false,why:{},whyBy:{},accepted:false,applied:false,submitted:false,tasks:{},kept:false,btc:'mit',btcText:{},btcRes:{},btcBy:{},btcFix:{},pushed:false,strengthFrom:null});
 let S=S0();
 const hot=window.claude?.hot;
 const B=new Set(); // in-flight Claude calls
@@ -935,7 +936,7 @@ function runProfile(){
  if(!text){S.err1='Dán ít nhất vài dòng về việc bạn đã làm, ví dụ một dự án hay một cuộc thi.';render();focusSel('#paste');return}
  S.err1='';
  const from=strength(doneSet()).pct;
- const done=(r,by)=>{S.prof=r;S.profBy=by;S.strengthFrom=from;B.delete('profile');render();focusSel('#res-h')};
+ const done=(r,by)=>{S.prof=r;S.profBy=by;S.strengthFrom=from;Object.assign(S,{sel:null,drafts:{},draftBy:{},why:{},whyBy:{},sent:false,accepted:false,applied:false,submitted:false,kept:false,tasks:{}});B.delete('profile');render();focusSel('#res-h')};
  B.add('profile');render();
  if(ai){const prompt=P_PROFILE(text);timed(ai.json(prompt,{modelTier:'quick'})).then(d=>{RAW.profile={prompt,raw:JSON.stringify(d,null,1)};const r=vProfile(d,text);if(!r.skills.length)throw {code:'empty'};done(r,'live')}).catch(e=>{if(e?.code!=='empty')aiFail(e);done(sampleCtx()?{...PRE.profile,dropped:0}:kwProfile(text),sampleCtx()?'prerun':'fallback')});return}
  setTimeout(()=>done(sampleCtx()?{...PRE.profile,dropped:0}:kwProfile(text),sampleCtx()?'prerun':'fallback'),RM.matches?0:450);
@@ -990,12 +991,12 @@ function runBtc(){
 }
 
 /* ---------- shared UI pieces ---------- */
-const STEPS=[[1,'Hồ sơ'],[2,'Dành cho bạn'],[3,'Vai đội cần'],[4,'Đồng đội'],[5,'Lời mời'],[6,'Người nhận'],[7,'Đội đủ vai'],[8,'Sau cuộc thi'],[9,'BTC đăng tin'],[10,'BTC tuyển đội']];
+const STEPS=[[1,'Hồ sơ'],[2,'Cho bạn'],[3,'Vai đội cần'],[4,'Đồng đội'],[5,'Lời mời'],[6,'Người nhận'],[7,'Đội đủ vai'],[8,'Sau cuộc thi'],[9,'BTC đăng tin'],[10,'BTC tuyển đội']];
 const whoOf=n=>n===6?{t:`${receiver().short} · người được mời`,ini:receiver().ini,col:receiver().col}:n>=9?{t:'Ban tổ chức cuộc thi',ini:'BTC',col:'#E6E6E6'}:{t:`${ME.short} · sinh viên`,ini:ME.ini,col:ME.col};
 function paintBar(){
  document.getElementById('steps').innerHTML=STEPS.map(([n,l])=>`${n===9?'<span class="sep" aria-hidden="true"></span>':''}<button type="button" data-go="${n}" ${S.step===n?'aria-current="step"':''}><i>${n}</i>${esc(l)}</button>`).join('');
  document.getElementById('who').textContent='Góc nhìn: '+whoOf(S.step).t;
- document.getElementById('aim').innerHTML=ai?'AI: <b>Claude thật</b>, gọi khi bấm':`AI: bản Claude tạo sẵn${liveLink(' · ')}`;
+ document.getElementById('aim').innerHTML=ai?'AI: <b>Claude thật</b>, gọi khi bấm':`AI tạo sẵn${liveLink(' · ')}`;
  document.querySelector('.steps [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 const logo=`<span class="logo" aria-label="hustly space"><svg width="38" height="32" viewBox="0 0 38 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 29 36 9"/><path d="M3 29 31 4"/><path d="M3 29 23 2"/><path d="M3 29 14 3"/><path d="M36 9C34 5 29 2 23 2 17 2 9 5 3 29"/></svg><span class="wm"><span>hustly</span><span>space</span></span></span>`;
@@ -1022,7 +1023,7 @@ V[1]=()=>{
  return `<div class="surface home">${header('home')}<div class="wrap">
  <p class="problem card"><b>MIT $50K Vietnam: ${nf(F.mitViews)} lượt xem, ${F.mitPool} người vào pool ghép đội (${F.snap}).</b> ${F.teamEmpty}/${F.team} cuộc thi theo đội có pool trống. Role Match để Claude đọc CV và thể lệ, rồi ghép đội theo vai còn thiếu trên toàn hustly, kể cả với người chưa từng mở cuộc thi.</p>
  <div class="pg-head"><p class="eyebrow">Bước 1 · Hồ sơ từ CV</p><h1 class="t" tabindex="-1">Dán CV, Claude điền hồ sơ kèm bằng chứng</h1>
- <p class="lead">Claude đọc CV thành kỹ năng có bằng chứng và vai trong đội: mỗi kỹ năng kèm một câu trích nguyên văn, các kỹ năng được gom thành vai, và nút Sẵn sàng được mời cho đội đang thiếu đúng vai tìm thấy bạn. Các trường vẫn là trường hustly đang có.</p></div>
+ <p class="lead">Mã nguồn hustly đã có tự điền hồ sơ từ CV bằng một cú bấm. Role Match thêm ba thứ: mỗi kỹ năng kèm một câu trích nguyên văn, kỹ năng được gom thành vai trong đội, và công tắc Sẵn sàng được mời để đội đang thiếu đúng vai tìm thấy bạn.</p></div>
  <div class="g-prof">
   <div class="stack">
    <section class="card pad">
@@ -1128,7 +1129,7 @@ const anonCard=()=>`<article class="tcard anon"><div class="band"><span class="i
 function ourTeamCard(registered){
  const ps=selPeople(),miss=missing(),lf=[...new Set(miss.map(n=>n.tags[0]))].slice(0,3),filled=S.accepted||registered;
  const members=filled?1+ps.length:1;
- return `<article class="tcard sel"><div class="band"><span class="im" style="background:${ME.col}">${ME.ini}</span><div class="tl">${registered?'<span class="pc good">Registered</span>':'<span class="pc">Not registered</span>'}</div></div><div class="bd"><h3 class="p-h3">Đội của ${esc(ME.short)}</h3><p class="small p-dimt">${esc(prof().university||ME.school)} · Role Match · ${members}/${comp('mit').min}–${comp('mit').max} người</p>
+ return `<article class="tcard sel"><div class="band"><span class="im" style="background:${ME.col}">${ME.ini}</span><div class="tl">${registered?'<span class="pc good">Registered</span>':S.applied?'<span class="pc">Đã mở form của BTC</span>':'<span class="pc">Not registered</span>'}</div></div><div class="bd"><h3 class="p-h3">Đội của ${esc(ME.short)}</h3><p class="small p-dimt">${esc(prof().university||ME.school)} · Role Match · ${members} người · đội ${comp('mit').min}–${comp('mit').max}</p>
  <div class="lk">Open roles ${needsMit().map(n=>{const has=filled||covers(myTags(),n);return `<span class="skill ${has?'hit':''}">${esc(roleN(n.role))} ${has?1:0}/1</span>`}).join('')}</div>
  ${filled?'':`<div class="lk">${I('search',12)}Looking for ${tagsLine(lf)}</div>`}</div>
  <div class="ft"><span class="open-n">${filled?'Đủ vai':`${miss.length} vai còn thiếu`}</span><span class="small p-faint">${filled?'Đã đóng nhận thành viên':S.sent?'Đã gửi lời mời riêng':'Hiện trong pool khi gửi'}</span></div></article>`;
@@ -1139,7 +1140,7 @@ V[3]=()=>{
  const covered=R.needs.filter(n=>covers(mine,n));
  const flag=R.flags.find(f=>f.field==='eligibility');
  return `<div class="surface pool">${poolNav()}<div class="wrap pw">
- <p class="p-eyebrow"><i></i>Team matching · open</p>
+ <p class="p-eyebrow"><i></i>${esc(ME.short)} xem · Team matching · open</p>
  <h1 class="p-h1" tabindex="-1">MIT $50K Vietnam Entrepreneurship Competition</h1>
  <div class="ptop">
   <section class="pcard"><p class="p-lbl">Team matching</p><h2 class="p-h2 mt12">Team up &amp; apply</h2><p class="small p-dimt">Registration closes · 31/12/2026 23:59</p>${countdownHTML()}
@@ -1182,16 +1183,17 @@ V[4]=()=>{
  <h1 class="p-h1" tabindex="-1" style="text-transform:none">Gợi ý đồng đội</h1>
  <p class="small p-dimt mt8" style="max-width:72ch">Đội nhỏ nhất đủ vai: bạn và ${s.main.length} người. Tìm trong mọi người đang bật Sẵn sàng được mời, kể cả người chưa từng mở cuộc thi này. Dữ liệu mẫu: ${all.length} người hợp vai, người và đội đều hư cấu.</p>
  <div class="cover" aria-label="Vai đã có người">${slots}</div>
+ <p class="xs p-faint mt8">Giống mục Open roles của Projects, giờ có ở cuộc thi.</p>
  ${GRAD?`<p class="small p-dimt mt12">${lead?`Đứng tên đội: <b>${esc(lead.name)}</b> (${esc(lead.level)}), đúng điều kiện "graduate student-led". Vẫn nên hỏi BTC.`:'Thể lệ ghi "graduate student-led" nhưng đội chưa có ai học sau đại học. Chọn thêm một người như vậy.'}</p>`:''}
- <div class="tabs" role="tablist"><button type="button" role="tab" data-act="tab" data-tab="people" aria-selected="${S.tab==='people'}">Người lấp vai còn thiếu</button><button type="button" role="tab" data-act="tab" data-tab="teams" aria-selected="${S.tab==='teams'}">Đội đang thiếu vai của bạn (${teamsForMe.length})</button></div>
- ${S.tab==='people'?`
+ <div class="tabs" role="tablist"><button type="button" role="tab" aria-controls="tp" tabindex="${S.tab==='people'?0:-1}" data-act="tab" data-tab="people" aria-selected="${S.tab==='people'}">Người lấp vai còn thiếu</button><button type="button" role="tab" aria-controls="tp" tabindex="${S.tab==='teams'?0:-1}" data-act="tab" data-tab="teams" aria-selected="${S.tab==='teams'}">Đội đang thiếu vai của bạn (${teamsForMe.length})</button></div>
+ <div role="tabpanel" id="tp">${S.tab==='people'?`
   <p class="p-lbl" style="margin-bottom:12px">Đề xuất · ${s.main.length} người lấp đủ ${s.all.length} vai còn thiếu</p>
   <div class="tgrid">${s.main.map(x=>personCard(x,sel.includes(x.p.id),true)).join('')}</div>
   <p class="p-lbl" style="margin:28px 0 12px">Phương án khác</p>
   <div class="tgrid">${s.alt.map(x=>personCard(x,sel.includes(x.p.id))).join('')}</div>
   <div class="next"><span class="small p-dimt">${left.length?`Còn thiếu ${esc(left.map(n=>roleN(n.role)).join(', '))}.`:'Đã đủ vai.'} Đã chọn ${sel.length} người · đội ${sel.length+1}/${comp('mit').max}.</span><button type="button" class="btn" data-go="5" ${sel.length?'':'disabled'}>Soạn lời mời cho ${sel.length} người ${I('arrow')}</button></div>`
  :`<div class="tgrid">${teamsForMe.map(({t,hit})=>`<article class="tcard"><div class="band"><span class="im" style="background:${t.col}">${esc(t.name.split(' ').pop()[0])}</span><div class="tl"><span class="pc">Not registered</span></div></div><div class="bd"><h3 class="p-h3">${esc(t.name)}</h3><p class="small p-dimt">${esc(comp(t.comp).t)} · ${t.size}/${t.max} người · ${esc(t.school)}</p><div class="lk">Skillsets ${tagsLine(t.skills)}</div><div class="lk">${I('search',12)}Looking for ${t.needs.map(n=>`<span class="skill ${covers(mine,n)?'hit':''}">${esc(n.tags[0])}</span>`).join('')}</div>${hit.map(n=>quote(n.quote,'Mô tả công khai · chưa kiểm tra tự động')).join('')}<p class="xs p-faint">Bạn có: ${esc(hit.map(n=>n.tags.filter(t=>mine.has(t)).join(', ')).join(', '))}</p></div><div class="ft"><span class="open-n">${t.max-t.size} open</span><button type="button" class="pickbtn" data-act="ask" data-name="${esc(t.name)}">Xin vào đội</button></div></article>`).join('')}</div>
-  <p class="note">Ghép hai chiều: đội ở cuộc thi khác đang thiếu đúng vai của bạn cũng thấy bạn, vì bạn bật Sẵn sàng được mời.</p>`}
+  <p class="note">Ghép hai chiều: đội ở cuộc thi khác đang thiếu đúng vai của bạn cũng thấy bạn, vì bạn bật Sẵn sàng được mời.</p>`}</div>
  </div></div>`;
 };
 
@@ -1209,7 +1211,7 @@ V[5]=()=>{
   <aside class="stack">
    <section class="pcard" style="padding:18px"><p class="p-lbl">Bài đội trong pool</p><p class="xs p-faint mt8" style="margin-bottom:12px">Tự tạo từ vai còn thiếu. Người xem trang cuộc thi sau này thấy ngay đội đang cần ai.</p>${ourTeamCard(false)}</section>
    ${S.sent?`<div class="ok-box">Đã gửi ${ps.length} lời mời. Pool của MIT $50K Vietnam: 1 → 2 đội.</div><button type="button" class="btn" data-go="6">Xem phía người được mời ${I('arrow')}</button>`
-   :`<button type="button" class="btn" data-act="send" ${ps.some(p=>B.has('inv:'+p.id)||!S.drafts[p.id])?'disabled':''}>${I('send')}Gửi ${ps.length} lời mời và đưa đội vào pool</button><p class="xs p-faint">Giới hạn 10 lời mời mỗi ngày để tránh spam. Người nhận có thể báo cáo lời mời.</p>`}
+   :`<button type="button" class="btn" data-act="send" ${ps.some(p=>B.has('inv:'+p.id)||!S.drafts[p.id])?'disabled':''}>${I('send')}Gửi ${ps.length} lời mời và đưa đội vào pool</button><p class="xs p-faint">Giới hạn 10 lời mời mỗi ngày để tránh spam. Người nhận có thể báo cáo lời mời.</p><p class="xs p-faint">Mời người chưa có tài khoản hustly: gửi link, họ dán CV là có hồ sơ và vào đội. Đây là đường người dùng mới vào hustly.</p>`}
   </aside>
  </div>
  ${nextBar(4,S.sent?6:0)}
@@ -1238,7 +1240,7 @@ V[6]=()=>{
     <div class="row mt12" style="flex-wrap:nowrap"><div class="dtile"><span>Dec</span><b>31</b><i>2026</i></div><div><b class="small">Hạn đăng ký 31/12/2026</b><p class="xs mute">Đội ${c.min}–${c.max} người · Pitch / Startup</p></div></div>
     <div class="regbox"><div class="h">Đội hiện có</div><div class="b"><div class="mem"><span class="av" style="background:${ME.col};width:32px;height:32px;font-size:12px">${ME.ini}</span><div><b>${esc(ME.name)}</b><span>${esc(roleN(prof().main_role)||'chưa rõ vai')} · người lập đội</span></div></div>${others.map(o=>`<div class="mem"><span class="av" style="background:${o.col};width:32px;height:32px;font-size:12px">${esc(o.ini)}</span><div><b>${esc(o.name)}</b><span>Đã được mời · ${esc(score(o,missing()).cover.map(n=>roleN(n.role)).join(', '))}</span></div></div>`).join('')}</div></div>
    </section>
-   ${S.accepted?`<div class="ok-box" style="color:var(--g-fg)">Bạn đã vào đội.${others.length?` ${esc(others.map(o=>o.short).join(', '))} cũng vừa nhận lời (giả lập).`:''} Hồ sơ của bạn giờ cũng nằm trong Role Match: đội khác thiếu ${esc(cov.map(n=>roleN(n.role)).join(', ')||'vai của bạn')} có thể mời bạn.</div><button type="button" class="btn" data-go="7">Vào trang đội ${I('arrow')}</button>`
+   ${S.accepted?`<div class="ok-box" style="color:var(--g-fg)">Bạn đã vào đội.${others.length?` ${esc(others.map(o=>o.short).join(', '))} cũng vừa nhận lời (giả lập).`:''} Sau cuộc thi, hồ sơ của bạn có thêm MIT $50K và vai ${esc(cov.map(n=>roleN(n.role)).join(', ')||'của bạn')} được đồng đội xác nhận.</div><button type="button" class="btn" data-go="7">Vào trang đội ${I('arrow')}</button>`
    :`<button type="button" class="btn" data-act="accept">Nhận lời</button><div class="row"><button type="button" class="btn ol" data-act="later" style="flex:1">Để sau</button><button type="button" class="btn ol" data-act="reply" style="flex:1">Nhắn lại</button></div>`}
   </aside>
  </div>
@@ -1248,11 +1250,11 @@ V[6]=()=>{
 
 V[7]=()=>{
  const R=rulesFor('mit'),ps=selPeople(),by=rulesBy('mit');
- const mem=[{n:ME.name,ini:ME.ini,col:ME.col,r:needsMit().filter(n=>covers(myTags(),n)).map(n=>roleN(n.role))},...ps.map(p=>({n:p.name,ini:p.ini,col:p.col,r:[...score(p,missing()).cover.map(n=>roleN(n.role)),...(GRAD&&p.grad?['đứng tên đội']:[])]}))];
+ const mem=[{n:ME.name,ini:ME.ini,col:ME.col,r:needsMit().filter(n=>covers(myTags(),n)).map(n=>roleN(n.role))},...ps.map(p=>({n:p.name,ini:p.ini,col:p.col,r:[...score(p,missing()).cover.map(n=>roleN(n.role)),...(GRAD&&p===ps.find(x=>x.grad)?['đứng tên đội']:[])]}))];
  const tasks=R.checklist.map((t,i)=>({...t,id:'k'+i,owner:roleOwner(t.role)}));
  const done=tasks.filter(t=>S.tasks[t.id]).length,full=needsMit().every(n=>coverOwner(n));
  return `<div class="surface pool">${poolNav()}<div class="wrap pw">
- <p class="p-eyebrow"><i></i>Team matching · open</p>
+ <p class="p-eyebrow"><i></i>${esc(ME.short)} xem · Team matching · open</p>
  <h1 class="p-h1" tabindex="-1">MIT $50K Vietnam Entrepreneurship Competition</h1>
  <div class="g-team">
   <section class="pcard" style="padding:0" aria-labelledby="ck-h">
@@ -1260,14 +1262,14 @@ V[7]=()=>{
    <ul>${tasks.map(t=>`<li class="check ${S.tasks[t.id]?'done':''}"><input type="checkbox" id="${t.id}" data-act="task" data-id="${t.id}" ${S.tasks[t.id]?'checked':''}><label class="t" for="${t.id}">${esc(t.task)}</label><span class="due">${t.due?'Hạn '+fmtD(t.due):''}</span><span class="who">${esc(t.owner)}${t.role!=='all'?' · '+esc(roleN(t.role)):''}</span>${t.quote?`<div class="cq">${quote(t.quote,srcOf(t.quote,RULES_TEXT.mit))}</div>`:''}</li>`).join('')}</ul>
   </section>
   <aside class="stack">
-   <section class="pcard" style="padding:20px"><p class="p-lbl">My team</p><h2 class="p-h3 mt12" style="font-size:20px">Đội của ${esc(ME.short)}</h2><p class="small p-dimt">${mem.length} người · ${full?`đủ ${needsMit().length}/${needsMit().length} vai`:'còn thiếu vai'} · ${S.applied?'Registered':'Not registered'}</p>
+   <section class="pcard" style="padding:20px"><p class="p-lbl">My team</p><h2 class="p-h3 mt12" style="font-size:20px">Đội của ${esc(ME.short)}</h2><p class="small p-dimt">${mem.length} người · ${full?`đủ ${needsMit().length}/${needsMit().length} vai`:'còn thiếu vai'} · ${S.submitted?'Registered':S.applied?'Đã mở form của BTC':'Not registered'}</p>
     <div class="mt12">${mem.map(m=>`<div class="mem"><span class="av" style="background:${m.col};width:36px;height:36px;font-size:12px">${esc(m.ini)}</span><div><b>${esc(m.n)}</b><span>${esc(m.r.join(', ')||'Thành viên')}</span></div></div>`).join('')}</div>
-    <div class="mt16">${S.applied?`<div class="ok-box">Đã chép sẵn tên, trường và vai của ${mem.length} người vào form đăng ký của BTC (giả lập, prototype không mở form thật).</div>`:`<button type="button" class="btn pill" data-act="apply" style="width:100%"><span class="lead-ic">${I('check',14)}</span>Apply to contest ${I('arrow',14)}</button>`}<p class="xs p-faint mt8">MIT $50K nhận đăng ký qua form của BTC: hustly mở form đó và chép sẵn tên, trường, vai của cả đội. Khi BTC chuyển sang đăng ký trên hustly (bước 9), đội đăng ký ngay tại đây và BTC nhận danh sách đội. Hiện ${F.external}/${F.real} cuộc thi dùng form ngoài nên hustly không biết đội nào đã đăng ký.</p></div>
+    <div class="mt16">${S.submitted?`<div class="ok-box">Đội xác nhận đã nộp form của BTC. Từ giờ đội hiện Registered trong pool.</div>`:S.applied?`<div class="ok-box">Đã mở form của BTC và đưa sẵn tên, trường, vai của ${mem.length} người để chép (giả lập, prototype không mở form thật).</div><button type="button" class="btn ol mt8" data-act="submitted" style="width:100%">Tôi đã nộp</button>`:`<button type="button" class="btn pill" data-act="apply" style="width:100%"><span class="lead-ic">${I('check',14)}</span>Apply to contest ${I('arrow',14)}</button>`}<p class="xs p-faint mt8">MIT $50K nhận đăng ký qua form của BTC: hustly mở form đó và đưa sẵn thông tin cả đội để chép nhanh. Khi BTC chuyển sang đăng ký trên hustly (bước 9), đội đăng ký ngay tại đây và hiện Registered. Hiện ${F.external}/${F.real} cuộc thi dùng form ngoài nên hustly không biết đội nào đã đăng ký.</p></div>
    </section>
   </aside>
  </div>
  <div class="plist-h"><div><h2 class="p-h2">All teams in the pool</h2><p class="small p-faint">2 of 2 teams · trước đó 1 of 1</p></div><div class="seg" aria-hidden="true"><span class="on">All</span><span>Registered</span><span>Not registered</span></div></div>
- <div class="tgrid">${ourTeamCard(S.applied)}${anonCard()}</div>
+ <div class="tgrid">${ourTeamCard(S.submitted)}${anonCard()}</div>
  ${nextBar(6,8,'Tua tới sau cuộc thi')}
  </div></div>`;
 };
@@ -1295,7 +1297,7 @@ V[8]=()=>{
    <section class="card pad"><div class="row sb"><h2>Hồ sơ năng lực có bằng chứng</h2><span class="xs mute">Giả lập</span></div>
     <p class="small mt8"><b>${esc(main)}</b> · ${ps.length} đồng đội xác nhận · MIT $50K Vietnam 2026</p>
     <div class="chips mt8">${prof().skills.map(s=>`<span class="chip" title="${esc(s.quote)}">${esc(s.tag)}</span>`).join('')}</div>
-    <label class="switch mt12"><input type="checkbox" data-act="share" ${S.share?'checked':''}><span><b>Cho doanh nghiệp xem hồ sơ này</b><span>Tách riêng với Sẵn sàng được mời, tắt lúc nào cũng được. Doanh nghiệp chỉ thấy hồ sơ của người đã bật.</span></span></label></section>
+    <label class="switch mt12"><input type="checkbox" data-act="share" ${S.share?'checked':''}><span><b>Cho doanh nghiệp xem hồ sơ này</b><span>Tách riêng với Sẵn sàng được mời, tắt lúc nào cũng được. Chỉ doanh nghiệp dùng Talent Access (12 triệu đ/tháng, đề xuất) thấy hồ sơ của người đã bật.</span></span></label></section>
    <section class="card pad"><h2>Giữ đội cho mùa sau</h2><p class="small mute mt8">${esc(team.join(', '))} trở thành một đội cố định. Lần sau Role Match coi cả đội là một hồ sơ và chỉ tìm vai còn thiếu.</p>
     <div class="mt12">${S.kept?`<div class="ok-box">Đã giữ đội. Thông báo mùa mới sẽ gửi cho cả ${team.length} người.</div>`:`<button type="button" class="btn" data-act="keep" style="width:100%">Giữ đội</button>`}</div></section>
   </aside>
@@ -1333,7 +1335,7 @@ V[9]=()=>{
  const nFix=Object.keys(fix).length,nDiff=rows.filter(r=>r.differs).length;
  return `<div class="surface app">${header('')}<div class="wrap">
  <div class="pg-head"><p class="eyebrow">Post a competition · nâng cấp Upload to Auto-fill</p><h1 class="t" tabindex="-1">Auto-fill điền thêm vai đội cần và soát lỗi trước khi đăng</h1>
- <p class="lead">hustly đã có Upload to Auto-fill: BTC thả poster, PDF, link Facebook hoặc dán thể lệ để AI điền form. Bản nâng cấp giữ nguyên popup đó và thêm ba thứ: trường Vai đội cần mà form chưa có, câu gốc cho từng trường, và các chỗ mâu thuẫn cần sửa. Form bên dưới điền đúng như tin đang hiển thị lúc thu ${F.snap}.</p></div>
+ <p class="lead">hustly đã có Upload to Auto-fill: BTC thả poster, PDF, link Facebook hoặc dán thể lệ để AI điền form. Bản nâng cấp giữ nguyên popup đó và thêm ba thứ: trường Vai đội cần mà form chưa có, câu gốc cho từng trường, và các chỗ mâu thuẫn cần sửa (đội chưa thử Auto-fill hiện tại nên chưa biết nó có trích câu gốc hay không). Form bên dưới điền đúng như tin đang hiển thị lúc thu ${F.snap}.</p></div>
  <div class="g-post">
   <section class="card pad stack" aria-labelledby="af-h">
    <span class="af-ic" aria-hidden="true">${I('upload',20)}</span><h2 id="af-h" class="af-t">Upload to Auto-fill</h2>
@@ -1342,7 +1344,8 @@ V[9]=()=>{
    <label class="lbl" for="btc-text">Or paste announcement text</label>
    <textarea id="btc-text" rows="12" style="font-size:13.5px">${esc(text)}</textarea>
    ${S.err9?`<p class="err" role="alert">${esc(S.err9)}</p>`:''}
-   <p class="af-warn"><span class="ic">${I('alert',16)}</span><span>AI extraction can be imperfect — you'll be able to review and edit every field before publishing. Mới: mỗi trường kèm câu gốc trong thể lệ.</span></p>
+   <p class="af-warn"><span class="ic">${I('alert',16)}</span><span>AI extraction can be imperfect — you'll be able to review and edit every field before publishing.</span></p>
+   <p class="xs mute">Mới: mỗi trường kèm câu gốc trong thể lệ.</p>
    <div class="row sb"><button type="button" class="linkbtn" data-act="skipaf">Skip — fill manually</button><button type="button" class="btn" data-act="readbtc" ${B.has('btc')?'disabled':''}>${B.has('btc')?'Claude đang đọc…':`Auto-fill &amp; Continue ${I('arrow')}`}</button></div>
   </section>
   <div class="stack">
@@ -1362,11 +1365,11 @@ V[9]=()=>{
 
 V[10]=()=>{
  const pushed=S.pushed,full=31,reg=27;
- const FUN=[['Lượt xem trang',F.mitViews,true],['Bấm "Ghép đội cho tôi"',412],['Gửi lời mời',268],['Đội đủ vai',full],['Đăng ký trên hustly',reg]];
+ const FUN=[['Lượt xem trang',F.mitViews,true],['Người vào pool',F.mitPool,true],['Bấm "Ghép đội cho tôi"',412],['Gửi lời mời',268],['Đội đủ vai',full],['Đăng ký trên hustly',reg]];
  const SC=[['Tài chính',46],['Lập trình',31],['Sản phẩm',17],['Nghiên cứu',9],['Pitch & kinh doanh',6]];
  return `<div class="surface app">${header('act')}<div class="wrap">
  <div class="pg-head"><p class="eyebrow">Your Activities · Competitions You've Hosted</p><h1 class="t" tabindex="-1">Tuyển đội · MIT $50K Vietnam</h1>
- <p class="lead">Trang quản lý hiện cho BTC thấy lượt xem, Teams filled và Teams not filled. Bảng Skill gaps còn đang làm, chạy bằng dữ liệu mẫu; thông báo chỉ tới người đã vào cuộc thi. Role Match đếm vai thiếu từ vai có bằng chứng của các đội đang lập, không từ tag tự chọn, và gợi ý cuộc thi tới người ngoài cuộc thi đang bật Sẵn sàng được mời. Phần với ra ngoài này là phần BTC trả tiền.</p></div>
+ <p class="lead">Trang quản lý hiện cho BTC thấy lượt xem, Teams filled và Teams not filled. Mã nguồn hustly đã có bảng Skill gaps, còn ghi dữ liệu mẫu; thông báo chỉ tới người đã vào cuộc thi. Role Match đếm vai thiếu từ vai có bằng chứng của các đội đang lập, không từ tag tự chọn, và gợi ý cuộc thi tới người ngoài cuộc thi đang bật Sẵn sàng được mời. BTC trả tiền cho phần tiếp cận người ngoài cuộc thi này.</p></div>
  <div class="kpis">
   <div class="card kpi"><span>Lượt xem trang</span><b>${nf(F.mitViews)}</b><em class="real">Thật · ${F.snap}</em></div>
   <div class="card kpi"><span>Người trong pool lúc thu</span><b>${F.mitPool}</b><em class="real">Thật · ${F.snap}</em></div>
@@ -1376,12 +1379,12 @@ V[10]=()=>{
  <div class="g-dash">
   <section class="card pad"><div class="row sb"><h2>Từ lượt xem tới đội đăng ký</h2><span class="xs mute">Xanh lá: số thật · xanh dương: giả lập</span></div>
    <ol class="fun">${FUN.map(([l,v,real])=>`<li><span>${esc(l)}</span><span class="bar" aria-hidden="true"><i class="${real?'real':''}" style="width:${Math.max(1,v/F.mitViews*100)}%"></i></span><b>${nf(v)}</b></li>`).join('')}</ol>
-   <p class="note">Mọi con số sau "Lượt xem trang" là giả lập. MIT $50K đang nhận đăng ký qua form của BTC, nên hiện hustly không đếm được bước nào sau lượt xem.</p>
+   <p class="note">Hai dòng đầu là số thật, các dòng sau là giả lập. Hiện hustly đếm được lượt xem, người vào pool và đội đủ/thiếu người; MIT $50K nhận đăng ký qua form của BTC nên hustly không biết đội nào đã đăng ký. Role Match thêm vai có bằng chứng và phần tiếp cận người ngoài cuộc thi.</p>
   </section>
    <section class="card pad sc"><h2>Vai còn thiếu trong các đội đang lập</h2><p class="xs mute mt8">Đếm từ vai có bằng chứng của từng đội, không từ tag tự chọn.</p><ul>${SC.map(([n,v])=>`<li><div class="row sb"><span>${esc(n)}</span><span class="mute">${v}% đội thiếu</span></div><div class="bar" aria-hidden="true"><i style="width:${v}%"></i></div></li>`).join('')}</ul><p class="note">Giả lập.</p></section>
  </div>
  <div class="g-dash3">
-   <section class="card pad"><div class="row sb"><h2>Với ra ngoài cuộc thi</h2><span class="xs mute">Phần trả tiền</span></div>
+   <section class="card pad"><div class="row sb"><h2>Tiếp cận người ngoài cuộc thi</h2><span class="xs mute">Phần trả tiền</span></div>
     <p class="small mt8">Thông báo hiện chỉ tới người đã vào cuộc thi. <b>23 người</b> này chưa từng mở cuộc thi của bạn: có tag Financial Planning hoặc Business Modeling kèm bằng chứng, và đang bật Sẵn sàng được mời.</p>
     <p class="xs mute mt8">Họ nhận một gợi ý cuộc thi, không phải tin quảng cáo. Mỗi người nhận tối đa 2 gợi ý mỗi tuần. Số người là giả lập.</p>
     <div class="mt12">${pushed?`<div class="ok-box">Đã gửi gợi ý tới 23 người. Kết quả hiện trong phễu sau 24–48 giờ.</div>`:`<button type="button" class="btn" data-act="push" style="width:100%">Gợi ý cuộc thi cho 23 người</button>`}</div>
@@ -1389,7 +1392,8 @@ V[10]=()=>{
   <section class="card pad"><div class="row sb"><h2>Gói Team Fill</h2><span class="pc">Giá đề xuất, chưa kiểm chứng</span></div>
    <p class="price mt12">990.000–1.990.000 đ <span class="small mute" style="font-weight:500">/ cuộc thi</span></p>
    <ul class="ticks mt12"><li>${I('check')}<span>Claude đọc thể lệ, điền form và bảng vai đội cần</span></li><li>${I('check')}<span>Phễu tuyển đội từ lượt xem tới đăng ký</span></li><li>${I('check')}<span>Gợi ý cuộc thi tới người giữ vai khan hiếm, có giới hạn</span></li></ul>
-   <p class="note">Đăng cuộc thi và Role Match cho thí sinh vẫn miễn phí. Ước tính để đạt 10.000 USD/tháng: 40 cuộc thi Team Fill (1,49 triệu) cùng 40 gói Organizer Pro và 12 gói Talent Access, khoảng 263 triệu đồng mỗi tháng.</p>
+   <p class="small mt12"><b>Talent Access – 12 triệu đ/tháng (đề xuất).</b> Doanh nghiệp chỉ thấy sinh viên đã bật "Cho doanh nghiệp xem hồ sơ này".</p>
+   <p class="note">Đăng cuộc thi và Role Match cho thí sinh vẫn miễn phí. 10k MRR ≈ 40 Organizer Pro (1,49 triệu đ/tháng) + 40 Team Fill/tháng + 12 doanh nghiệp ≈ 263 triệu đ (ước tính, giá đề xuất).</p>
   </section>
   <section class="card pad"><h2>Trên toàn hustly · ${F.snap}</h2><ul class="ticks mt12">
    <li>${I('info')}<span><b>${F.teamEmpty}/${F.team}</b> cuộc thi theo đội có pool ghép đội trống.</span></li>
@@ -1427,7 +1431,7 @@ function fillTo(n){
  if(n>=5)for(const p of selPeople())if(!S.drafts[p.id]&&!B.has('inv:'+p.id))fallbackDraft(p,score(p,missing()).cover);
  if(n>=6)S.sent=true;
  if(n>=7)S.accepted=true;
- if(n>=8)S.applied=true;
+ if(n>=8)S.applied=S.submitted=true;
 }
 function focusSel(sel){const el=document.querySelector(sel);if(el){el.focus({preventScroll:false})}}
 function go(n){
@@ -1447,7 +1451,7 @@ document.addEventListener('click',e=>{
  else if(a==='sample'){S.text=SAMPLE;S.prof=null;S.profBy='';S.drafts={};S.draftBy={};S.why={};S.whyBy={};S.sel=null;render()}
  else if(a==='rmskill'){S.prof.skills=S.prof.skills.filter(s=>s.tag!==t.dataset.tag);S.prof.main_role=topRoles(S.prof.skills)[0]||'';S.prof.secondary_role=topRoles(S.prof.skills)[1]||'';S.sel=null;render();toast('Đã bỏ '+t.dataset.tag)}
  else if(a==='tab'){S.tab=t.dataset.tab;render()}
- else if(a==='pick'){const id=t.dataset.id,sel=ensureSel();if(sel.includes(id))S.sel=sel.filter(x=>x!==id);else if(sel.length>=comp('mit').max-1){toast('Đội tối đa 5 người');return}else S.sel=[...sel,id];S.sent=false;render();document.querySelector(`[data-act="pick"][data-id="${id}"]`)?.focus()}
+ else if(a==='pick'){const id=t.dataset.id,sel=ensureSel();if(sel.includes(id))S.sel=sel.filter(x=>x!==id);else if(sel.length>=comp('mit').max-1){toast('Đội tối đa 5 người');return}else S.sel=[...sel,id];S.sent=S.accepted=S.applied=S.submitted=false;render();document.querySelector(`[data-act="pick"][data-id="${id}"]`)?.focus()}
  else if(a==='ask')toast('Đã gửi yêu cầu vào '+t.dataset.name);
  else if(a==='redraft'){S.draftBy[t.dataset.id]='';S.drafts[t.dataset.id]='';runInvites();render()}
  else if(a==='send'){S.sent=true;render();toast('Đã gửi '+selPeople().length+' lời mời')}
@@ -1455,6 +1459,7 @@ document.addEventListener('click',e=>{
  else if(a==='later')toast('Lời mời được giữ 48 giờ');
  else if(a==='reply')toast('Prototype: phần nhắn tin chưa làm');
  else if(a==='apply'){S.applied=true;S.accepted=true;render();toast('Prototype: form của BTC không được mở thật')}
+ else if(a==='submitted'){S.submitted=true;render()}
  else if(a==='applySolo')toast('Bạn vẫn có thể đăng ký một mình. Đăng ký cả đội ở bước 7.');
  else if(a==='keep'){S.kept=true;render();toast('Đã giữ đội')}
  else if(a==='btc'){S.btc=t.dataset.k;render()}
@@ -1494,7 +1499,7 @@ const start=d=>{
  if(!Object.hasOwn(RULES_TEXT,S.btc))S.btc='mit';
  B.clear();
  const h=hashStep();
- try{if(h){S.step=h;fillTo(h);if(h===6)runWhy(true)}render()}catch{S=S0();render()} // corrupted saved state: start over
+ try{if(h){S.step=h;fillTo(h);if(h===6)runWhy(true)}else if(location.hash)setHash(S.step);render()}catch{S=S0();render()} // corrupted saved state: start over
 };
 hot?.ready?hot.ready(start):start(hot?.data??null);
 }

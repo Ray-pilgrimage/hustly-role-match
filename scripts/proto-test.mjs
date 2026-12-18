@@ -71,6 +71,12 @@ for (const theme of THEMES) {
       });
       if (bad.length) problems.push(`[${tag}] step ${step} contrast: ${bad.join(' | ')}`);
     };
+    // at desktop width every step button must be fully visible (video recorder needs the whole bar)
+    const barFits = async step => {
+      if (v.width < 1000) return;
+      const cut = await page.evaluate(() => { const b = document.querySelector('.steps').getBoundingClientRect(); return [...document.querySelectorAll('.steps button')].filter(x => { const r = x.getBoundingClientRect(); return r.left < b.left - 1 || r.right > b.right + 1; }).map(x => x.textContent); });
+      if (cut.length) problems.push(`[${tag}] step ${step} bar cut: ${cut.join(', ')}`);
+    };
     const shot = async name => { await page.screenshot({ path: path.join(OUT, `${tag}-${name}.png`), fullPage: FULL }); };
     const click = async sel => { await page.locator(sel).first().click(); await page.waitForTimeout(80); };
     const step = async n => { await click(`#steps [data-go="${n}"]`); await page.waitForTimeout(120); };
@@ -80,7 +86,7 @@ for (const theme of THEMES) {
     await click('[data-act="parse"]');
     await page.waitForSelector('#res-h');
     await page.locator('#res-h').scrollIntoViewIfNeeded();
-    await overflow(1); await contrast(1); await shot('01b');
+    await overflow(1); await contrast(1); await barFits(1); await shot('01b');
     if (!await page.locator('details.proof').count()) problems.push(`[${tag}] proof box missing on step 1`);
     // 2. for you
     await click('.result-foot [data-go="2"]');
@@ -112,6 +118,8 @@ for (const theme of THEMES) {
     await click('[data-act="task"][data-id="k0"]');
     await overflow(7); await contrast(7); await shot('07a');
     await click('[data-act="apply"]'); await shot('07b');
+    if (await page.locator('.g-team .p-dimt', { hasText: 'Registered' }).count()) problems.push(`[${tag}] registered after only opening the form`);
+    await click('[data-act="submitted"]');
     // 8. after
     await click('.next [data-go="8"]');
     await click('[data-act="keep"]');
@@ -133,7 +141,7 @@ for (const theme of THEMES) {
     // 10. dashboard
     await step(10);
     await click('[data-act="push"]');
-    await overflow(10); await contrast(10); await shot('10');
+    await overflow(10); await contrast(10); await barFits(10); await shot('10');
 
     // empty input -> inline message, not silence
     await step(1);
@@ -151,6 +159,7 @@ for (const theme of THEMES) {
     await page.waitForSelector('#res-h');
     if (await page.evaluate(() => window.__x)) problems.push(`[${tag}] XSS executed`);
     await step(3); await overflow('3-custom');
+    await step(5); if (!await page.locator('[data-act="send"]').count()) problems.push(`[${tag}] stale invites after new paste`);
     await step(4); await overflow('4-custom');
     await step(5); await overflow('5-custom');
 
