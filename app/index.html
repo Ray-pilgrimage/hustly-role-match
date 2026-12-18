@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role Match – prototype của Go Tech (HACK@HUSTLY 2026)</title>
+<meta name="claude:search" content="Prototype tính năng Role Match cho nền tảng cuộc thi hustlyspace, đội Go Tech làm cho HACK@HUSTLY 2026. Sinh viên dán CV để AI điền hồ sơ, xem cuộc thi hợp vai, tìm đồng đội lấp vai còn thiếu và gửi lời mời. Ban tổ chức dán thể lệ để AI điền form đăng cuộc thi và xem phễu tuyển đội. Giao diện tối kiểu ứng dụng web ghép đội thi.">
+<meta name="description" content="Prototype Role Match cho hustlyspace: Claude đọc CV và thể lệ, ghép đội theo vai còn thiếu trên toàn nền tảng. Đội Go Tech, HACK@HUSTLY 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+ --bg:#0A0B0D;--bg-app:#14161A;--card:#1C1E22;--card-2:#1B1D23;--line:#44474D;--line-2:#373D48;--muted:#2C313A;--band:#292B30;
+ --fg:#FFFFFF;--fg-2:#E6E6E6;--mute:#999999;--mute-2:#B7B7B7;
+ --brand:#61A6FA;--brand-soft:rgba(97,166,250,.10);--brand-line:rgba(97,166,250,.45);--ring:#3C83F6;
+ --ok:#4ADE80;--ok-bg:rgba(74,222,128,.15);--open-bg:#068824;--open-bd:#15803D;
+ --warn:#F8C630;--warn-bg:rgba(248,198,48,.10);--warn-bd:rgba(248,198,48,.30);
+ --danger:#F76464;--danger-bg:rgba(247,100,100,.10);--danger-bd:rgba(247,100,100,.30);
+ --chip-bg:#303339;--chip-bd:#605F67;--chip-fg:#E6E6E6;--chip2-fg:#B0B0B1;--input:#282C34;
+ --pill-bg:#F5F5F5;--pill-fg:#0C0C0C;--hdr-btn:#F3F5F8;
+ --p-bg:#090909;--p-surface:#171717;--p-surface-2:#252525;--p-border:#373737;--p-text:#F5F5F5;--p-dim:#BDBEBE;--p-faint:#959595;--p-good:#53BE70;
+ --g-bg:#053321;--g-bd:#085D3A;--g-fg:#75E0A7;--i-bg:#102A56;--i-bd:#1849A9;--i-fg:#84CAFF;--w-bg:#4E1D09;--w-bd:#93370D;--w-fg:#FEC84B;--m-bg:#1F242F;--m-bd:#333741;--m-fg:#94969C;
+ --wash:radial-gradient(925px 390px at 16% -20px,#0a3b6a 0%,rgba(10,59,106,0) 70%),radial-gradient(1440px 270px at 53% -20px,#362370 0%,rgba(54,35,112,0) 70%),radial-gradient(1020px 345px at 87% 0,#1e2b6c 0%,rgba(30,43,108,0) 70%);
+ --bar:#101114;--bar-line:#2A2D33;
+}
+:root[data-theme="light"]{color-scheme:light;
+ --bg:#F4F4F4;--bg-app:#FFFFFF;--card:#FAFAFF;--card-2:#FFFFFF;--line:#D4D3DC;--line-2:#E4E4E7;--muted:#F4F4F5;--band:#EEEEF4;
+ --fg:#111827;--fg-2:#303036;--mute:#71717A;--mute-2:#52525B;
+ --brand:#2463EB;--brand-soft:rgba(36,99,235,.07);--brand-line:rgba(36,99,235,.40);--ring:#2463EB;
+ --ok:#137638;--ok-bg:rgba(19,118,56,.10);
+ --warn:#8A5300;--warn-bg:rgba(138,83,0,.07);--warn-bd:rgba(138,83,0,.30);
+ --danger:#B11B1B;--danger-bg:rgba(177,27,27,.06);--danger-bd:rgba(177,27,27,.30);
+ --chip-bg:#EEEEF4;--chip-bd:rgba(13,13,13,.28);--chip-fg:#4D4D4D;--chip2-fg:#52525B;--input:#FFFFFF;
+ --pill-bg:#303036;--pill-fg:#FFFFFF;--hdr-btn:#303036;
+ --p-bg:#F4F4F4;--p-surface:#FFFFFF;--p-surface-2:#EFEFF0;--p-border:#E4E4E7;--p-text:#111827;--p-dim:#52525B;--p-faint:#71717A;--p-good:#137638;
+ --g-bg:#ECFDF3;--g-bd:#ABEFC6;--g-fg:#067647;--i-bg:#EFF8FF;--i-bd:#B2DDFF;--i-fg:#175CD3;--w-bg:#FFFAEB;--w-bd:#FEDF89;--w-fg:#B54708;--m-bg:#F2F4F7;--m-bd:#E4E7EC;--m-fg:#475467;
+ --wash:radial-gradient(900px 420px at 8% -10%,#e1f2fe 0%,rgba(225,242,254,0) 70%),radial-gradient(800px 380px at 55% -15%,#e7e7fe 0%,rgba(231,231,254,0) 70%),radial-gradient(700px 360px at 100% 0%,#eceffa 0%,rgba(236,239,250,0) 70%);
+ --bar:#FFFFFF;--bar-line:#E4E4E7;
+}
+*,*::before,*::after{box-sizing:border-box}
+*{min-width:0}
+html,body{margin:0;background:var(--bg-app);color:var(--fg);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{flex:none;vertical-align:-3px}
+
+/* prototype bar (not part of hustly) */
+.pbar{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:1px solid var(--bar-line)}
+.pbar-in{display:flex;align-items:center;gap:12px;padding:6px 24px;max-width:1440px;margin:0 auto}
+.pb-l{display:flex;flex-direction:column;line-height:1.2;flex:none}
+.pb-l b{font-size:12px;font-weight:700;letter-spacing:.02em}
+.pb-l span{font-size:11px;color:var(--mute)}
+.steps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+.steps::-webkit-scrollbar{display:none}
+.steps button{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 8px;border-radius:9999px;border:1px solid transparent;background:transparent;color:var(--mute-2);font-size:12.5px;font-weight:500;white-space:nowrap}
+.steps button i{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.steps button:hover{background:var(--muted)}
+.steps button[aria-current="step"]{background:var(--pill-bg);color:var(--pill-fg)}
+.steps button[aria-current="step"] i{color:var(--pill-fg);opacity:.6}
+.steps .sep{flex:none;width:1px;background:var(--bar-line);margin:6px 6px}
+.pb-r{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;flex:none;font-size:11.5px}
+.pb-r .who{color:var(--fg);font-weight:600}
+.pb-r .aim{color:var(--mute)}
+.pb-r .aim b{color:var(--brand);font-weight:600}
+
+/* hustly header */
+.hx{height:65px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;padding:0 24px;gap:24px;position:relative;z-index:2}
+.surface.home .hx,.hx.home{border-bottom-color:transparent}
+.logo{display:flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;flex:none}
+.logo .wm{display:flex;flex-direction:column;font-size:17px;line-height:.92;letter-spacing:-.01em}
+.nav{display:flex;gap:32px;margin:0 auto;font-size:14px}
+.nav span{color:var(--mute-2);position:relative;padding:4px 0}
+.nav span.on{color:var(--fg)}
+.nav span.on::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--fg)}
+.hx-r{display:flex;align-items:center;gap:10px;flex:none}
+.hb{height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:9999px;font-size:13px;font-weight:600}
+.hb.post{border:1px solid #c2652a;color:var(--fg)}
+.hb.create{background:var(--hdr-btn);color:#111}
+:root[data-theme="light"] .hb.create{color:#fff}
+.hcirc{width:32px;height:32px;border-radius:9999px;display:grid;place-items:center;border:1px solid var(--line-2);font-size:12px;font-weight:600;color:var(--mute-2)}
+.avatar{width:34px;height:34px;border-radius:9999px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#0C0C0C}
+
+/* surfaces */
+.surface{min-height:calc(100vh - 50px)}
+.surface.home{background:var(--bg);position:relative}
+.surface.home::before{content:"";position:absolute;inset:0 0 auto 0;height:400px;background:var(--wash);pointer-events:none}
+.surface.home>*{position:relative}
+.surface.app{background:var(--bg-app)}
+.surface.pool{background:var(--p-bg);color:var(--p-text)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 24px 72px}
+.wrap.pw{max-width:1272px}
+.pg-head{padding:28px 0 20px;max-width:760px}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--ok);margin-bottom:8px}
+h1.t{font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.4px}
+.lead{color:var(--mute);margin-top:8px;font-size:15px;max-width:68ch}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.xs{font-size:12px}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sb{justify-content:space-between}
+.stack{display:grid;gap:12px;align-content:start}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.surface.app .card{background:var(--card-2);border-color:var(--line-2)}
+.pad{padding:20px}
+:where(.card,.pcard) h2{font-size:16px;font-weight:700;line-height:1.3}
+.sec-label{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--pill-bg);background:var(--pill-bg);color:var(--pill-fg);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(.94)}
+.btn.ol{background:transparent;color:var(--fg);border-color:color-mix(in srgb,var(--fg) 20%,transparent)}
+.surface.pool .btn.ol{color:var(--p-text)}
+.btn.ol:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.btn.pill{border-radius:9999px}
+.btn.sm{min-height:40px;padding:0 16px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn .lead-ic{width:28px;height:28px;border-radius:9999px;background:#0C0C0C;color:#F5F5F5;display:grid;place-items:center;margin-left:-10px}
+:root[data-theme="light"] .btn .lead-ic{background:#fff;color:#111}
+.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;color:var(--brand);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mute)}
+.iconbtn:hover{border-color:var(--line);color:var(--fg)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:5px 12px;font-size:12px;line-height:16px;font-weight:500;background:var(--chip-bg);border:1px solid var(--chip-bd);color:var(--chip-fg);white-space:nowrap}
+.chip.t{border-radius:12px;padding:3px 10px;font-size:11px;background:transparent;border-color:var(--line);color:var(--chip2-fg)}
+.chip.fix{white-space:normal;flex-wrap:wrap;max-width:100%}
+.chip.fix s{color:var(--mute);text-decoration-thickness:1px}
+.chip.fix b{font-weight:600;color:var(--fg)}
+.chip.soft{background:transparent;border-style:dashed;color:var(--mute)}
+.badge-open{flex:none;border-radius:9999px;padding:2px 8px;font-size:10px;line-height:15px;font-weight:700;background:var(--open-bg);border:1px solid var(--open-bd);color:#fff}
+.dl{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:2px 8px;font-size:14px;font-weight:600;background:var(--ok-bg);color:var(--ok);white-space:nowrap}
+.dl::before{content:"";width:6px;height:6px;border-radius:9999px;background:currentColor}
+.dl.amber{background:var(--warn-bg);color:var(--warn)}
+.dl.red{background:var(--danger-bg);color:var(--danger)}
+.pc{display:inline-flex;align-items:center;gap:5px;border-radius:9999px;padding:3px 10px;font-size:11.5px;line-height:16px;font-weight:600;border:1px solid var(--m-bd);background:var(--m-bg);color:var(--m-fg);white-space:nowrap}
+.pc.good{background:var(--g-bg);border-color:var(--g-bd);color:var(--g-fg)}
+.pc.info{background:var(--i-bg);border-color:var(--i-bd);color:var(--i-fg)}
+.pc.warn{background:var(--w-bg);border-color:var(--w-bd);color:var(--w-fg)}
+.skill{display:inline-flex;align-items:center;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:600;border:1px solid var(--p-border);color:var(--p-dim)}
+.skill.hit{border-color:var(--brand-line);color:var(--brand);background:var(--brand-soft)}
+
+/* AI marker + evidence */
+.ai{max-width:100%;display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:var(--brand);border:1px solid var(--brand-line);border-radius:9999px;padding:2px 9px;white-space:nowrap}
+.ai.fallback{color:var(--mute);border-color:var(--line)}
+.ai.busy::before{content:"";width:6px;height:6px;border-radius:9999px;background:currentColor;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+q.q,.q{display:block;quotes:"“" "”";border-left:2px solid var(--brand-line);padding:1px 0 1px 10px;color:var(--fg-2);font-size:13.5px;line-height:1.5}
+q.q::before{content:open-quote}q.q::after{content:close-quote}
+.surface.pool q.q{color:var(--p-text)}
+.src{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;padding-left:12px}
+.surface.pool .src{color:var(--p-faint)}
+
+/* inputs */
+.lbl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+textarea,input[type=text]{width:100%;background:var(--input);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.55;color:var(--fg)}
+textarea{resize:vertical;min-height:120px}
+textarea:focus,input[type=text]:focus{outline:2px solid var(--ring);outline-offset:0;border-color:transparent}
+.hint{font-size:12.5px;color:var(--mute);margin-top:10px}
+
+/* switch */
+.switch{display:flex;align-items:flex-start;gap:12px;min-height:44px;cursor:pointer}
+.switch input{appearance:none;flex:none;width:44px;height:26px;border-radius:9999px;background:var(--muted);border:1px solid var(--line);position:relative;margin:2px 0 0;cursor:pointer;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:9999px;background:#fff;transition:transform .2s}
+.switch input:checked{background:var(--open-bg);border-color:var(--open-bd)}
+.switch input:checked::after{transform:translateX(18px)}
+.switch b{display:block;font-size:14px}
+.switch span span{display:block;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
+
+/* screen 1 */
+.g-prof{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.strength .big{font-size:28px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.segs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0 14px}
+.segs i{height:6px;border-radius:9999px;background:var(--muted)}
+.segs i.on{background:#F471B5}
+.segs i.new{background:var(--brand)}
+.todo li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute-2);padding:5px 0}
+.todo li .bx{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);flex:none;display:grid;place-items:center}
+.todo li.done{color:var(--mute)}
+.todo li.done span:first-of-type{text-decoration:line-through}
+.todo li.done .bx{background:var(--brand);border-color:var(--brand);color:#fff}
+.todo .by{margin-left:auto;font-size:11px;color:var(--brand);text-decoration:none!important;white-space:nowrap}
+.fact{font-size:12.5px;color:var(--mute);line-height:1.5}
+.fact b{color:var(--fg);font-weight:600}
+.result{margin-top:24px}
+.result-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.result-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0}
+.result-grid>div{padding:20px}
+.result-grid>div+div{border-left:1px solid var(--line)}
+.fld{margin-bottom:14px}
+.fld .lbl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fld .lbl em{font-style:normal;font-size:11px;font-weight:600;color:var(--brand)}
+.fld input[type=text]{padding:10px 12px;font-size:14px}
+.evl{display:grid;gap:2px;margin-top:8px}
+.evl li{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.evl li:first-child{border-top:0}
+.evl .tg b{display:block;font-size:13.5px;font-weight:600}
+.evl .tg span{font-size:11.5px;color:var(--mute)}
+.roles{display:flex;gap:8px;flex-wrap:wrap}
+.role-pill{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+.role-pill small{display:block;font-size:11px;color:var(--mute)}
+.result-foot{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line)}
+
+/* screen 2: listing */
+.g-home{display:grid;grid-template-columns:240px minmax(0,1fr) 290px;gap:24px;align-items:start}
+.side{padding:16px;background:color-mix(in srgb,var(--card) 50%,transparent);position:sticky;top:64px}
+.side h2{font-size:14px;font-weight:600;color:var(--mute-2);margin-bottom:8px}
+.side .grp{border-top:1px solid var(--line);padding:12px 0 4px}
+.side .grp p{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#808080;margin-bottom:8px}
+:root[data-theme="light"] .side .grp p{color:var(--mute)}
+.list{display:grid;gap:12px}
+.ccard{display:flex;gap:16px;padding:20px 14px 20px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.ccard.top{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+.poster{flex:none;width:130px;height:130px;border-radius:12px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:15px;line-height:1.1;color:#fff;background:hsl(var(--h) 38% 22%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-transform:uppercase;overflow:hidden}
+.poster small{font-size:10px;font-weight:700;opacity:.7;margin-bottom:4px;letter-spacing:.04em}
+.cbody{display:flex;flex-direction:column;gap:10px;flex:1}
+.ctitle-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.ctitle{font-size:20px;line-height:28px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;word-break:break-word}
+.host{font-size:14px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--mute)}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.rm{display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px}
+.rm-k{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--brand);margin-right:6px}
+.rm .warn{color:var(--warn)}
+.inel{padding:0}
+.inel summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;font-weight:600;font-size:14px}
+.inel summary::-webkit-details-marker{display:none}
+.inel[open] summary .chev{transform:rotate(180deg)}
+.inel ul{border-top:1px solid var(--line)}
+.inel li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 20px;border-top:1px solid var(--line);opacity:.78}
+.inel li:first-child{border-top:0}
+.inel li b{font-size:14px;font-weight:600}
+.inel li .why{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
+.rail-card{padding:16px}
+.rail-card h2{font-size:14px;font-weight:700;margin-bottom:10px}
+.tr{display:flex;gap:10px;align-items:center;padding:7px 0}
+.tr .th{width:44px;height:44px;border-radius:10px;flex:none;background:hsl(var(--h) 38% 22%);display:grid;place-items:center;font:800 10px/1 Manrope,Inter,sans-serif;color:#fff;text-transform:uppercase;text-align:center;padding:3px}
+.tr b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr span{font-size:11px;color:var(--mute)}
+.tr span em{font-style:normal;color:var(--warn)}
+
+/* pool pages */
+.pnav{height:64px;display:flex;align-items:center;gap:28px;padding:0 40px;border-bottom:1px solid var(--p-border);font-size:14px;font-weight:600;color:var(--p-dim);overflow-x:auto;scrollbar-width:none}
+.pnav::-webkit-scrollbar{display:none}
+.pnav .back{width:40px;height:40px;border-radius:9999px;border:1px solid var(--p-border);display:grid;place-items:center;flex:none;margin-right:12px;color:var(--p-text)}
+.pnav span{flex:none;white-space:nowrap}
+.pnav span:not(.back){padding:20px 0;position:relative}
+.pnav span.on{color:var(--p-text)}
+.pnav span.on::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-1px;height:2px;background:var(--p-text)}
+.pnav span.faint{color:var(--p-faint);font-weight:500;border-left:1px solid var(--p-border);padding-left:20px}
+.p-eyebrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--p-dim);margin:28px 0 6px}
+.p-eyebrow i{width:6px;height:6px;border-radius:9999px;background:var(--p-good)}
+.p-h1{font-family:Manrope,Inter,sans-serif;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.3px;text-transform:uppercase}
+.p-h2{font-family:Manrope,Inter,sans-serif;font-size:26px;line-height:1.1;font-weight:800}
+.p-h3{font-family:Manrope,Inter,sans-serif;font-size:17px;font-weight:800;line-height:1.25}
+.pcard{background:var(--p-surface);border:1px solid var(--p-border);border-radius:16px}
+.p-lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p-dim)}
+.p-dimt{color:var(--p-dim)}
+.p-faint{color:var(--p-faint)}
+.ptop{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px;margin-top:20px}
+.ptop .pcard{padding:22px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.cd div{border:1px solid var(--p-border);border-radius:12px;text-align:center;padding:8px 4px}
+.cd b{display:block;font-family:Manrope,Inter,sans-serif;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.cd span{font-size:11px;color:var(--p-faint)}
+.empty{border:1px dashed var(--p-border);border-radius:14px;padding:18px;margin-top:14px}
+.empty h3{font-family:Manrope,Inter,sans-serif;font-size:17px;font-weight:800;margin-bottom:6px}
+.empty p{font-size:13.5px;color:var(--p-dim)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.vs div{border:1px solid var(--p-border);border-radius:12px;padding:12px}
+.vs div.hi{border-color:var(--brand-line);background:var(--brand-soft)}
+.vs b{display:block;font-family:Manrope,Inter,sans-serif;font-size:30px;font-weight:800;line-height:1.1}
+.vs span{display:block;font-size:12px;color:var(--p-dim);line-height:1.4;margin-top:4px}
+.needs{margin-top:16px;padding:0}
+.needs-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:20px 22px 16px;border-bottom:1px solid var(--p-border)}
+.need{display:grid;grid-template-columns:220px minmax(0,1fr) 190px;gap:16px;align-items:center;padding:14px 22px;border-top:1px solid var(--p-border)}
+.need:first-child{border-top:0}
+.need .nr b{display:block;font-size:14.5px;font-weight:700}
+.need .nr span{display:block;font-size:12px;color:var(--p-faint);margin-top:2px}
+.need .ns{justify-self:end;text-align:right}
+.flag{display:flex;gap:12px;align-items:flex-start;margin:0 22px 16px;padding:12px 14px;border-radius:12px;background:var(--w-bg);border:1px solid var(--w-bd)}
+.flag .ic{color:var(--w-fg);margin-top:2px}
+.flag p{font-size:13.5px}
+.flag q.q{margin-top:6px;border-left-color:var(--w-bd)}
+.needs-foot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 22px;border-top:1px solid var(--p-border)}
+.plist-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:32px 0 16px;padding-top:28px;border-top:1px solid var(--p-border)}
+.seg{display:inline-flex;border:1px solid var(--p-border);border-radius:9999px;padding:3px}
+.seg span{padding:6px 13px;border-radius:9999px;font-size:12px;font-weight:700;color:var(--p-dim)}
+.seg span.on{background:var(--pill-bg);color:var(--pill-fg)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,292px),1fr));gap:16px}
+.tcard{background:var(--p-surface);border:1px solid var(--p-border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.tcard .band{height:84px;position:relative;background:var(--p-surface-2);display:flex;align-items:flex-end;padding:0 16px 10px}
+.tcard .band .im{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:800 18px/1 Manrope,Inter,sans-serif;color:#0C0C0C;border:2px solid var(--p-surface);transform:translateY(24px)}
+.tcard .band .tl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tcard .bd{padding:30px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tcard .ft{border-top:1px solid var(--p-border);padding:10px 12px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tcard.sel{border-color:var(--brand)}
+.tcard.anon .band .im{background:var(--p-border);color:var(--p-faint)}
+.lk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--p-faint)}
+.open-n{font-size:12px;font-weight:700;color:var(--p-good)}
+.pickbtn{min-height:40px;padding:0 14px;border-radius:9999px;border:1px solid var(--p-border);background:transparent;color:var(--p-text);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.pickbtn[aria-pressed="true"]{background:var(--pill-bg);color:var(--pill-fg);border-color:var(--pill-bg)}
+.why-fit{font-size:12px;color:var(--p-faint)}
+.why-fit summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:var(--p-dim);font-weight:600}
+.why-fit ul{display:grid;gap:3px;margin-top:4px}
+.why-fit li{display:flex;justify-content:space-between;gap:8px}
+.cover{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.cover div{border:1px solid var(--p-border);border-radius:12px;padding:10px 12px;background:var(--p-surface)}
+.cover div.ok{border-color:var(--g-bd)}
+.cover div.miss{border-color:var(--w-bd);background:var(--w-bg)}
+.cover b{display:block;font-size:13px}
+.cover span{display:block;font-size:12px;color:var(--p-dim);margin-top:2px}
+.tabs{display:flex;gap:6px;margin:24px 0 16px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 16px;border-radius:9999px;border:1px solid var(--p-border);background:transparent;color:var(--p-dim);font-size:13px;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--pill-bg);color:var(--pill-fg);border-color:var(--pill-bg)}
+.g-inv{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;margin-top:20px}
+.inv{padding:18px}
+.inv-h{display:flex;align-items:center;gap:8px 12px;margin-bottom:12px;flex-wrap:wrap}
+.inv-h>div{flex:1 1 180px}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 14px/1 Manrope,Inter,sans-serif;color:#0C0C0C;flex:none}
+.inv textarea{background:var(--p-bg);border-color:var(--p-border);color:var(--p-text);min-height:150px}
+.surface.pool textarea{background:var(--p-bg);border-color:var(--p-border);color:var(--p-text)}
+.ok-box{border:1px solid var(--g-bd);background:var(--g-bg);color:var(--g-fg);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.check{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 22px 10px 12px;border-top:1px solid var(--p-border)}
+.check input{width:20px;height:20px;margin:12px;accent-color:var(--p-good);cursor:pointer}
+.check .t{font-size:14px;font-weight:600;padding-top:9px}
+.check.done .t{text-decoration:line-through;color:var(--p-faint)}
+.check .due{font-size:12px;color:var(--p-dim);text-align:right;padding-top:10px;white-space:nowrap}
+.check .who{grid-column:2/-1;font-size:12px;color:var(--p-faint)}
+.check .cq{grid-column:2/-1}
+.check q.q{font-size:12.5px}
+.g-team{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start;margin-top:20px}
+.mem{display:flex;align-items:center;gap:10px;padding:8px 0}
+.mem b{display:block;font-size:14px}
+.mem div span{display:block;font-size:12px;color:var(--p-dim)}
+
+/* screen 6 */
+.g-inb{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.msg{font-size:15px;line-height:1.65;white-space:pre-wrap}
+.reasons{display:grid;gap:14px;margin-top:12px}
+.reasons li p{font-size:14px;margin-bottom:6px}
+.dtile{width:56px;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;text-align:center;flex:none}
+.dtile span{display:block;background:var(--band);font-size:10px;font-weight:700;padding:3px 0;text-transform:uppercase}
+.dtile b{display:block;font-size:20px;line-height:1.3}
+.dtile i{display:block;font-style:normal;font-size:10px;color:var(--mute);padding-bottom:3px}
+.regbox{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;margin-top:14px}
+.regbox .h{background:var(--band);padding:10px 16px;font-size:14px;font-weight:600}
+.regbox .b{padding:14px 16px}
+
+/* screen 8 */
+.g-after{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.hist{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line-2)}
+.hist:first-of-type{border-top:0}
+.nx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line-2)}
+.nx b{font-size:14px}
+.nx span{font-size:12.5px;color:var(--mute)}
+
+/* screen 9 */
+.g-post{display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px;align-items:start}
+.segbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.segbtns button{min-height:40px;padding:0 14px;border-radius:9999px;border:1px solid var(--line-2);background:transparent;color:var(--mute-2);font-size:13px;font-weight:600}
+.segbtns button[aria-pressed="true"]{background:var(--pill-bg);color:var(--pill-fg);border-color:var(--pill-bg)}
+.frow{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.25fr) 116px;gap:14px;align-items:start;padding:14px 20px;border-top:1px solid var(--line-2)}
+.frow:first-child{border-top:0}
+.frow .k{font-size:13px;font-weight:600;padding-top:2px}
+.frow .cur{font-size:13.5px;color:var(--mute-2)}
+.frow .cur.changed{text-decoration:line-through;color:var(--mute)}
+.frow .sug{font-size:13.5px;display:grid;gap:6px}
+.frow .act{justify-self:end}
+.fhead{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.25fr) 116px;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line-2);font-size:11.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.flags{display:grid;gap:10px;margin-bottom:16px}
+.fl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border-radius:12px;border:1px solid var(--warn-bd);background:var(--warn-bg)}
+.fl .ic{color:var(--warn);margin-top:2px}
+.fl p{font-size:13.5px}
+.fl.done{border-color:var(--line-2);background:transparent;opacity:.75}
+.fl.rule{border-color:var(--line-2);background:transparent}
+.fl.rule .ic{color:var(--mute)}
+.applied{font-size:12px;font-weight:600;color:var(--ok);display:inline-flex;align-items:center;gap:4px;min-height:40px}
+
+/* screen 10 */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px}
+.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.kpi em{font-style:normal;font-size:11px;font-weight:600;display:inline-block;margin-top:6px;color:var(--mute)}
+.kpi em.real{color:var(--ok)}
+.g-dash{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.g-dash3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px;align-items:stretch}
+.fun{display:grid;gap:10px;margin-top:14px}
+.fun li{display:grid;grid-template-columns:170px minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:13px}
+.fun .bar{height:26px;border-radius:6px;background:var(--muted);overflow:hidden}
+.fun .bar i{display:block;height:100%;background:var(--brand);border-radius:6px;min-width:3px}
+.fun .bar i.real{background:var(--ok)}
+.fun b{text-align:right;font-variant-numeric:tabular-nums}
+.sc li{margin-top:12px}
+.sc .row{font-size:13px}
+.sc .bar{height:8px;border-radius:9999px;background:var(--muted);overflow:hidden;margin-top:6px}
+.sc .bar i{display:block;height:100%;background:var(--warn);border-radius:9999px}
+.price{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.ticks li{display:flex;gap:8px;font-size:13.5px;padding:4px 0}
+.ticks .ic{color:var(--ok);margin-top:3px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--pill-bg);color:var(--pill-fg);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.next{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line-2)}
+.surface.pool .next{border-top-color:var(--p-border)}
+
+@media (max-width:1180px){
+ .g-home{grid-template-columns:220px minmax(0,1fr)}
+ .g-home>.rail{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .ptop{grid-template-columns:1fr 1fr}
+ .ptop .pcard:first-child{grid-column:1/-1}
+ .need{grid-template-columns:180px minmax(0,1fr)}
+ .need .ns{grid-column:2;justify-self:start;text-align:left}
+ .frow,.fhead{grid-template-columns:130px minmax(0,1fr) minmax(0,1.2fr)}
+ .frow .act{grid-column:3;justify-self:start}
+ .fhead span:last-child{display:none}
+ .g-post{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+ .pb-l{display:none}
+ .nav{display:none}
+ .hx-r .hb,.hx-r .hcirc{display:none}
+ .hx{justify-content:space-between}
+ .g-prof,.g-home,.g-inv,.g-inb,.g-team,.g-after,.g-dash,.g-dash3{grid-template-columns:minmax(0,1fr)}
+ .g-home>.rail{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ .result-grid{grid-template-columns:minmax(0,1fr)}
+ .result-grid>div+div{border-left:0;border-top:1px solid var(--line)}
+ .ptop{grid-template-columns:minmax(0,1fr)}
+ .cover{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+ .pbar-in{flex-wrap:wrap;gap:4px 12px;padding:6px 12px}
+ .pbar{position:static}
+ .steps{order:2;flex-basis:100%}
+ .pb-r{flex:1 1 100%;flex-direction:row;gap:2px 10px;align-items:baseline;flex-wrap:wrap}
+ .ai{white-space:normal}
+ .wrap{padding:0 16px 56px}
+ .hx{padding:0 16px}
+ .pnav{padding:0 16px;gap:20px}
+ h1.t{font-size:24px}
+ .p-h1{font-size:24px}
+ .ccard{padding:16px;gap:12px;flex-wrap:wrap}
+ .poster{width:92px;height:92px;font-size:12px;padding:8px}
+ .ctitle{font-size:16px;line-height:24px;-webkit-line-clamp:2}
+ .cbody{flex-basis:calc(100% - 104px)}
+ .rm,.ccard .chips{flex-basis:100%}
+ .need{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 16px}
+ .need .ns{grid-column:1}
+ .needs-head,.needs-foot{padding-left:16px;padding-right:16px}
+ .flag{margin:0 16px 16px}
+ .evl li{grid-template-columns:minmax(0,1fr) 44px}
+ .evl li .tg{grid-column:1/-1}
+ .evl li q{grid-column:1}
+ .frow,.fhead{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 16px}
+ .fhead{display:none}
+ .frow .act{grid-column:1}
+ .fun li{grid-template-columns:minmax(0,1fr) 56px}
+ .fun li .bar{grid-column:1/-1;grid-row:2}
+ .vs{grid-template-columns:minmax(0,1fr)}
+ .check{padding-right:12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="pbar" role="region" aria-label="Điều hướng prototype">
+ <div class="pbar-in">
+  <div class="pb-l"><b>Prototype Role Match</b><span>Go Tech · HACK@HUSTLY 2026</span></div>
+  <nav class="steps" id="steps" aria-label="10 màn hình"></nav>
+  <div class="pb-r"><span class="who" id="who"></span><span class="aim" id="aim"></span></div>
+ </div>
+</div>
+<div id="app"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+{
+'use strict';
+/* ---------- data: hustly's own vocabulary ---------- */
+const TAGS=['Leadership','Teamwork','Communication','Negotiation','Presentation','Pitching','Storytelling','Research','Validation','Strategic Thinking','Problem Solving','Creativity','Decision Making','Planning','Execution','Organizing','Time Management','Ownership','Adaptability','Product Thinking','Wireframing','Branding','Copywriting','Coding','Data Analysis','Financial Planning','Business Modeling','Fundraising'];
+const ROLES={
+ pitch:{n:'Pitch & kinh doanh',t:['Pitching','Presentation','Storytelling','Negotiation']},
+ fin:{n:'Tài chính',t:['Financial Planning','Business Modeling','Fundraising']},
+ mkt:{n:'Marketing',t:['Branding','Copywriting']},
+ prod:{n:'Sản phẩm',t:['Product Thinking','Wireframing','Validation']},
+ code:{n:'Lập trình',t:['Coding']},
+ data:{n:'Dữ liệu',t:['Data Analysis']},
+ res:{n:'Nghiên cứu',t:['Research','Validation']},
+ design:{n:'Thiết kế',t:['Wireframing','Branding']}
+};
+const HARD=TAGS.filter(t=>Object.values(ROLES).some(r=>r.t.includes(t)));
+const SOFT=TAGS.filter(t=>!HARD.includes(t));
+const TAG_VI={Pitching:'trình bày dự án để thuyết phục giám khảo hoặc nhà đầu tư',Presentation:'thuyết trình trước hội đồng hoặc khán giả',Storytelling:'dựng câu chuyện cho sản phẩm, thương hiệu',Negotiation:'đàm phán, thương lượng (tài trợ, hợp đồng)',Research:'nghiên cứu, viết bài nghiên cứu, khảo sát diện rộng',Validation:'kiểm chứng ý tưởng với người dùng thật (phỏng vấn, thử nghiệm)','Product Thinking':'chọn vấn đề, tính năng, thứ tự ưu tiên cho sản phẩm',Wireframing:'vẽ khung giao diện, prototype (Figma...)',Branding:'nhận diện thương hiệu, đồ họa, poster',Copywriting:'viết nội dung, bài đăng, văn bản thuyết phục',Coding:'lập trình, làm web hoặc app',
+ 'Data Analysis':'phân tích dữ liệu, thống kê, dashboard','Financial Planning':'kế hoạch tài chính, dự toán, dòng tiền','Business Modeling':'mô hình kinh doanh, định giá, doanh thu',Fundraising:'gọi vốn đầu tư'};
+const TYPES={Hackathon:'Hackathon',CaseCompetition:'Case Competition',PitchStartup:'Pitch / Startup',DebateMUN:'Debate / MUN',ResearchPaper:'Research / Paper'};
+const ELIG={HighSchoolStudent:'High School Student',UniversityStudent:'University Student',Professional:'Professional'};
+const CATS=["Business & Economics > Accounting & Auditing","Business & Economics > Business Analytics","Business & Economics > Business Development","Business & Economics > Consulting","Business & Economics > E-commerce","Business & Economics > Finance","Business & Economics > Human Resources","Business & Economics > Management Trainnee","Business & Economics > Marketing","Business & Economics > Product Management","Business & Economics > Real Estate","Business & Economics > Supply Chain & Logistics","Creativity & Media > Film & Video","Creativity & Media > Graphic & UI Design","Creativity & Media > Journalism & Media","Creativity & Media > Music & Audio","Creativity & Media > Photography","Creativity & Media > Writing & Literature","Education & Leadership > Social Impact","Education & Leadership > Youth Development","Entrepreneurship & Innovation > Business Modelling","Entrepreneurship & Innovation > Incubation & Acceleration","Entrepreneurship & Innovation > Product Innovation","Entrepreneurship & Innovation > Social Entrepreneurship","Entrepreneurship & Innovation > Startup & Venture","Policy, Law & Society > Debate & MUN","Policy, Law & Society > Human Rights","Policy, Law & Society > International Relations","Policy, Law & Society > Law & Legal","Policy, Law & Society > Public Policy","Policy, Law & Society > Sociology & Social Studies","Science & Research > Biology & Life Sciences","Science & Research > Chemistry","Science & Research > Environmental Science","Science & Research > Neuroscience & Cognitive Science","Science & Research > Physics","Sustainability & Environment > Agriculture & Food","Sustainability & Environment > Circular Economy","Sustainability & Environment > Climate Tech","Sustainability & Environment > ESG & Green Business","Sustainability & Environment > Renewable Energy","Technology & Engineering > AI & Machine Learning","Technology & Engineering > Blockchain & Web3","Technology & Engineering > Cloud & DevOps","Technology & Engineering > Cybersecurity","Technology & Engineering > Data Science","Technology & Engineering > IoT & Embedded Systems","Technology & Engineering > Robotics & Hardware","Technology & Engineering > Software Development"];
+
+/* ---------- real public data (census 17/12/2026, research/census.md) ---------- */
+const F={snap:'17/12/2026',real:207,team:148,teamEmpty:87,external:204,solo:59,openViews:21939,openTeams:8,creative:47,creativeMis:41,mislabel:29,lf:732,lfSoft:484,mitViews:5272,mitPool:1};
+// eligible list for Minh Anh = University Student. needs: Claude reading of each public description (pre-run). solo: individual entry.
+const COMPS=[
+ {id:'mit',t:'MIT $50K Vietnam Entrepreneurship Competition',org:'MIT Sloan ASEAN Office & Lawrence S. Ting Foundation',type:'PitchStartup',cats:['Business Development'],min:3,max:5,elig:['UniversityStudent','Professional'],d:'01/05/2026 – 01/03/2027',dl:'2026-12-31T16:59:59Z',views:5272,pool:1,h:356,p:['MIT $50K','Vietnam'],interest:true},
+ {id:'ifd',t:'iF DESIGN STUDENT AWARD 2027',org:'iF International Forum Design',type:'ResearchPaper',fix:'Thiết kế & Nghệ thuật',cats:['Graphic & UI Design'],min:1,max:4,elig:['UniversityStudent'],d:'03/09/2026 – 03/02/2027',dl:'2027-02-01T17:59:00Z',views:778,pool:0,h:205,p:['iF Design','Student Award'],
+  needs:[{role:'design',tags:['Wireframing','Branding'],quote:'innovative student design concepts'},{role:'mkt',tags:['Copywriting'],quote:'a design statement'},{role:'pitch',tags:['Presentation'],quote:'a presentation poster in PDF format'}]},
+ {id:'ani',t:'Animayo Gran Canaria 2027 Poster Competition (Concurso Internacional de Carteles Animayo Gran Canaria 2027)',org:'Damián Perea Producciones, S.L.',type:'Hackathon',fix:'Thiết kế & Nghệ thuật',cats:['Graphic & UI Design'],min:1,max:5,elig:['HighSchoolStudent','UniversityStudent','Professional'],d:'01/10/2026 – 01/01/2027',dl:'2026-12-31T16:59:00Z',views:1053,pool:1,h:28,p:['Animayo','2027'],
+  needs:[{role:'design',tags:['Branding'],quote:'hội họa, nhiếp ảnh, minh họa, 3D hay collage'},{role:'mkt',tags:['Copywriting'],quote:'kèm thuyết minh ý tưởng'}]},
+ {id:'pm',t:'The Paper·Mirror Non-fiction Writing Contest 4th (Cuộc Thi Viết Phi Hư Cấu "Kính Tượng" Lần Thứ 4)',org:'The Paper & 7Cat.com',type:'ResearchPaper',cats:['Journalism & Media'],min:1,max:1,elig:['HighSchoolStudent','UniversityStudent','Professional'],d:'30/09/2026 – 01/03/2027',dl:'2027-02-28T16:59:00Z',views:452,pool:0,h:40,p:['Paper·Mirror','No. 4'],solo:'Viết phi hư cấu bằng tiếng Trung, 20.000–100.000 chữ.'},
+ {id:'dc',t:'Cuộc thi Nghệ thuật Trực tuyến Bảo tồn Đa dạng Sinh học Toàn cầu 2026 - "Đôi Cánh Của Trái Đất"',org:"Institut Mondial d'Art de la Jeunesse (IMAJ)",type:'Hackathon',fix:'Thiết kế & Nghệ thuật',cats:['Graphic & UI Design'],min:1,max:1,elig:['UniversityStudent','Professional','HighSchoolStudent'],d:'01/10/2026 – 31/03/2027',dl:'2026-12-21T16:59:00Z',views:2492,pool:2,h:150,p:['Đôi Cánh','Của Trái Đất'],solo:'Thi vẽ cá nhân, nhưng vẫn có 2 người đang chờ ghép đội.'},
+ {id:'eod',t:'Embracing Our Differences 2028 Exhibition Competition',org:'Embracing Our Differences',type:'ResearchPaper',fix:'Thiết kế & Nghệ thuật',cats:['Graphic & UI Design'],min:1,max:1,elig:['UniversityStudent','Professional','HighSchoolStudent'],d:'31/08/2026 – 01/07/2027',dl:'2027-06-30T16:59:00Z',views:876,pool:0,h:280,p:['Embracing','Differences'],solo:'Tác phẩm nghệ thuật cá nhân kèm artist statement tối đa 150 từ.'},
+ {id:'diamond',t:'The Diamond Challenge 2026–2027',org:'Horn Entrepreneurship, University of Delaware',type:'PitchStartup',cats:['Consulting'],min:2,max:4,elig:['HighSchoolStudent'],d:'01/09/2026 – 30/04/2027',dl:'2027-01-13T17:00:00Z',views:2978,pool:2,h:220,p:['Diamond','Challenge'],why:'for high school students aged 14–18'},
+ {id:'blue',t:'Blue Ocean Student Entrepreneur Competition',org:'Blue Ocean Student Entrepreneurs Corporation',type:'PitchStartup',cats:['Marketing'],min:1,max:5,elig:['HighSchoolStudent'],d:'01/08/2026 – 13/05/2027',dl:'2027-02-20T17:00:00Z',views:2145,pool:1,h:200,p:['Blue Ocean','Student'],why:'entrepreneurship competition for high school students'},
+ {id:'acsl',t:'American Computer Science League (ACSL) 2026–2027',org:'American Computer Science League',type:'Hackathon',cats:['Software Development'],min:3,max:10,elig:['HighSchoolStudent'],d:'19/10/2026 – 29/05/2027',dl:'2026-12-31T16:59:00Z',views:1811,pool:1,h:0,p:['ACSL','2026–27'],why:'programming competition for K-12 students'},
+ {id:'earth',t:'The Earth Prize 2027',org:'The Earth Foundation',type:'PitchStartup',cats:['ESG & Green Business'],min:1,max:5,elig:['HighSchoolStudent'],d:'11/01/2026 – 28/05/2027',dl:'2027-01-10T16:59:00Z',views:1267,pool:0,h:120,p:['The Earth','Prize'],why:'secondary school students aged 13 to 19'},
+ {id:'hir',t:'HIR Academic Writing Contest 2026',org:'Harvard International Review',type:'ResearchPaper',cats:['International Relations'],min:1,max:1,elig:['HighSchoolStudent'],d:'05/10/2026 – 05/02/2027',dl:'2027-01-02T16:59:00Z',views:1164,pool:1,h:0,p:['HIR','Writing'],why:'for middle and high school students'},
+ {id:'gtlx',t:'Gửi Tương Lai Xanh 2050 – Mùa 3',org:'Ministry of Education and Training (MOET) / Vì Tương Lai Xanh Fund',type:'ResearchPaper',fix:'Thiết kế & Nghệ thuật',cats:['Writing & Literature'],min:1,max:3,elig:['HighSchoolStudent'],d:'20/07/2026 – 31/03/2027',dl:'2027-03-31T16:59:00Z',views:1651,pool:0,h:100,p:['Tương Lai','Xanh 2050'],why:'for Vietnamese primary and lower secondary school students',eligFix:'Mô tả ghi học sinh tiểu học và THCS, hustly đang ghi Học sinh THPT.'}
+];
+const PAST=[ // real, completed on hustly (season 2026)
+ {t:'Thử thách Sáng tạo xã hội Việt Nam - VSIC 2026',org:'Foreign Trade University',team:'2–5',end:'12/12/2026',views:3279},
+ {t:'Startup BA 2026',org:'Banking Academy of Vietnam',team:'1–5',end:'12/11/2026',views:1561},
+ {t:'Startup Olympiad 2026',org:'CICN – Đại học Kinh tế Quốc dân (NEU)',team:'1–5',end:'29/10/2026',views:828}
+];
+
+/* ---------- rule texts (real public description + rounds, as shown on hustly) ---------- */
+const RULES_TEXT={
+mit:`MIT $50K Vietnam Entrepreneurship Competition
+Hosted by MIT Sloan ASEAN Office & Lawrence S. Ting Foundation
+
+MIT $50K Vietnam Entrepreneurship Competition is a startup competition inspired by the renowned MIT $100K Entrepreneurship Competition. It aims to support graduate student-led ventures that combine technological innovation, commercial viability, and meaningful social impact. Participants develop and present startup ideas through multiple pitching rounds while receiving exposure to MIT's entrepreneurial ecosystem. The competition marks the first MIT $100K-inspired entrepreneurship competition established in Asia.
+
+Round 1: Registration (01/10/2026 – 31/12/2026). Registration round: everyone who joins the competition takes part in this round.
+Round 2: Proposal Submission (01/10/2026 – 31/12/2026). Graduate student-led startup teams submit their venture proposals for evaluation based on innovation, commercial potential, and social impact.
+Round 3: Final Round (31/12/2026 – 31/03/2027). Five finalist teams present advanced business prototypes and pitch their ventures before a judging panel to determine the winners.`,
+art:`Cuộc thi Nghệ thuật Trực tuyến Bảo tồn Đa dạng Sinh học Toàn cầu 2026 - "Đôi Cánh Của Trái Đất"
+Tổ chức bởi Institut Mondial d'Art de la Jeunesse (IMAJ)
+
+Cuộc thi Nghệ thuật Trực tuyến Bảo tồn Đa dạng Sinh học Toàn cầu 2026 với chủ đề "Đôi Cánh Của Trái Đất" (Wings of the Earth) là sân chơi nghệ thuật trực tuyến quốc tế mở đơn miễn phí cho mọi lứa tuổi trên toàn cầu. Cuộc thi kết nối tình yêu thiên nhiên, khuyến khích thí sinh thể hiện suy nghĩ và góc nhìn cá nhân về sự sống, động thực vật hoang dã và bảo tồn sinh thái.
+
+Round 1: Registration (01/10/2026 – 21/12/2026). Registration round: everyone who joins the competition takes part in this round.
+Round 2: Nhận bài dự thi (01/10/2026 – 21/12/2026). Thí sinh thực hiện tác phẩm và gửi qua email chính thức của BTC trước 23:59 ngày 21/12/2026 (giờ Bắc Kinh, UTC+8)
+Round 3: Công bố danh sách chung khảo (01/01/2027 – 31/01/2027). BTC công bố danh sách dự kiến khoảng 600 tác phẩm xuất sắc lọt vào vòng chung khảo.
+Round 4: Công bố danh sách đoạt giải (28/02/2027). Chính thức công bố khoảng 200 tác phẩm đạt giải chính thức của cuộc thi.
+Round 5: Triển lãm trực tuyến (01/03/2027). Tổ chức triển lãm trực tuyến toàn cầu giới thiệu các tác phẩm đoạt giải.`};
+// what hustly shows today for these two (census 17/12/2026)
+const CUR={
+ mit:{name:'MIT $50K Vietnam Entrepreneurship Competition',type:'PitchStartup',cats:['Business & Economics > Business Development'],min:3,max:5,elig:['UniversityStudent','Professional'],dl:'23:59 31/12/2026',dates:'01/05/2026 – 01/03/2027',reg:'external',tm:true,pool:1,views:5272},
+ art:{name:'Đôi Cánh Của Trái Đất',type:'Hackathon',cats:['Creativity & Media > Graphic & UI Design'],min:1,max:1,elig:['UniversityStudent','Professional','HighSchoolStudent'],dl:'23:59 21/12/2026',dates:'01/10/2026 – 31/03/2027',reg:'external',tm:true,pool:2,views:2492}};
+const curText=k=>{const c=CUR[k];return `Loại: ${TYPES[c.type]}
+Danh mục: ${c.cats.join('; ')}
+Thời gian: ${c.dates}
+Đội: ${c.min}–${c.max} người
+Đối tượng: ${c.elig.map(e=>ELIG[e]).join(', ')}
+Hạn đăng ký: ${c.dl} (giờ Việt Nam)
+Đăng ký qua: form bên ngoài hustly
+Team matching: đang bật, ${c.pool} người trong pool`};
+
+/* ---------- fictional people (label once in UI) ---------- */
+const SAMPLE=`Nguyễn Minh Anh, sinh viên năm 3 ngành Quản trị kinh doanh, Đại học Kinh tế Quốc dân (NEU).
+2025 – nay: Trưởng ban Đối ngoại CLB Khởi nghiệp NEU. Đàm phán với 6 doanh nghiệp, mang về 45 triệu đồng tài trợ cho Ngày hội khởi nghiệp.
+2025: Thuyết trình vòng chung kết cuộc thi giải tình huống marketing cấp trường, đội đạt giải Nhì.
+Viết nội dung cho fanpage của CLB: 3 chiến dịch tuyển thành viên, bài nhiều nhất có 1.200 lượt chia sẻ.
+Môn Khởi sự kinh doanh: phỏng vấn 30 chủ quán cà phê ở Hà Nội để kiểm chứng ý tưởng app đặt bàn, rồi pitch ý tưởng trước hội đồng 3 giảng viên.
+Muốn thử sức ở một cuộc thi khởi nghiệp. Rảnh buổi tối trong tuần.`;
+const ME={name:'Nguyễn Minh Anh',short:'Minh Anh',ini:'MA',col:'#F8C630',school:'ĐH Kinh tế Quốc dân',eve:true};
+const PEOPLE=[
+ {id:'ngoc',name:'Trần Bảo Ngọc',short:'Bảo Ngọc',ini:'BN',col:'#2BD4BD',school:'ĐH Ngoại thương',level:'Cao học Tài chính',grad:true,eve:true,free:'Tối thứ 3, thứ 5 và cuối tuần',
+  bio:'Học viên cao học ngành Tài chính, Đại học Ngoại thương. Dựng mô hình dòng tiền 3 năm cho vòng 2 cuộc thi giải tình huống tài chính 2025. Thực tập 6 tháng ở bộ phận phân tích đầu tư của một quỹ, tham gia định giá 4 startup giai đoạn hạt giống. Rảnh tối thứ 3, thứ 5 và cuối tuần.',
+  skills:[{tag:'Financial Planning',quote:'Dựng mô hình dòng tiền 3 năm'},{tag:'Business Modeling',quote:'tham gia định giá 4 startup giai đoạn hạt giống'}]},
+ {id:'huy',name:'Lê Đức Huy',short:'Đức Huy',ini:'ĐH',col:'#FB923C',school:'ĐH Bách khoa Hà Nội',level:'Năm 4 Khoa học máy tính',eve:true,free:'Buổi tối',
+  bio:'Sinh viên năm 4 Khoa học máy tính, Đại học Bách khoa Hà Nội. Làm MVP web đặt lịch khám cho một nhóm khởi nghiệp sinh viên bằng React và Node.js, 300 người dùng thử trong tháng đầu. Tự vẽ wireframe trên Figma và chọn 3 tính năng cho bản đầu tiên. Rảnh buổi tối.',
+  skills:[{tag:'Coding',quote:'Làm MVP web đặt lịch khám cho một nhóm khởi nghiệp sinh viên bằng React và Node.js'},{tag:'Product Thinking',quote:'chọn 3 tính năng cho bản đầu tiên'},{tag:'Wireframing',quote:'Tự vẽ wireframe trên Figma'}]},
+ {id:'vy',name:'Phan Thảo Vy',short:'Thảo Vy',ini:'TV',col:'#F471B5',school:'ĐH Kinh tế TP.HCM',level:'MBA năm 1',grad:true,eve:false,free:'Cuối tuần',
+  bio:'Học viên MBA năm 1, Đại học Kinh tế TP.HCM. 3 năm làm chuyên viên kế hoạch tài chính ở một chuỗi bán lẻ, lập ngân sách năm cho 40 cửa hàng. Từng viết business plan cho cuộc thi khởi nghiệp của trường. Rảnh cuối tuần.',
+  skills:[{tag:'Financial Planning',quote:'lập ngân sách năm cho 40 cửa hàng'},{tag:'Business Modeling',quote:'viết business plan cho cuộc thi khởi nghiệp của trường'}]},
+ {id:'khoi',name:'Đỗ Minh Khôi',short:'Minh Khôi',ini:'MK',col:'#A689FA',school:'RMIT Việt Nam',level:'Năm 3 Thiết kế trải nghiệm số',eve:false,free:'Cuối tuần',
+  bio:'Năm 3 Thiết kế trải nghiệm số, RMIT Việt Nam. Phỏng vấn 12 người dùng rồi thiết kế lại luồng đăng ký của một app học tiếng Anh, tỉ lệ hoàn tất tăng từ 40% lên 65%. Làm prototype bấm được bằng Figma. Rảnh cuối tuần.',
+  skills:[{tag:'Product Thinking',quote:'thiết kế lại luồng đăng ký của một app học tiếng Anh'},{tag:'Wireframing',quote:'Làm prototype bấm được bằng Figma'},{tag:'Validation',quote:'Phỏng vấn 12 người dùng'}]},
+ {id:'trang',name:'Phạm Thu Trang',short:'Thu Trang',ini:'TT',col:'#61A6FA',school:'Học viện Ngân hàng',level:'Năm 2 Tài chính ngân hàng',eve:true,free:'Linh hoạt',
+  bio:'Năm 2 Tài chính ngân hàng, Học viện Ngân hàng. Lập dự toán chi phí và doanh thu cho hội chợ của khoa với 120 gian hàng. Lịch học linh hoạt.',
+  skills:[{tag:'Financial Planning',quote:'Lập dự toán chi phí và doanh thu cho hội chợ của khoa'}]},
+ {id:'kiet',name:'Đặng Tuấn Kiệt',short:'Tuấn Kiệt',ini:'TK',col:'#4ADE80',school:'ĐH Bách khoa Hà Nội',level:'Năm 2 Công nghệ thông tin',eve:true,free:'Buổi tối',
+  bio:'Năm 2 Công nghệ thông tin, Đại học Bách khoa Hà Nội. Đang học React, đã làm 2 trang web cá nhân. Rảnh buổi tối.',
+  skills:[{tag:'Coding',quote:'đã làm 2 trang web cá nhân'}]},
+ {id:'bao',name:'Nguyễn Quốc Bảo',short:'Quốc Bảo',ini:'QB',col:'#E6E6E6',school:'ĐH FPT',level:'Năm 3 Kỹ thuật phần mềm',eve:false,free:'Cuối tuần',
+  bio:'Năm 3 Kỹ thuật phần mềm, Đại học FPT. Viết backend Python và SQL cho hệ thống điểm danh của CLB, chạy ổn định 2 học kỳ. Làm dashboard thống kê lượt tham gia sự kiện. Rảnh cuối tuần.',
+  skills:[{tag:'Coding',quote:'Viết backend Python và SQL cho hệ thống điểm danh của CLB'},{tag:'Data Analysis',quote:'Làm dashboard thống kê lượt tham gia sự kiện'}]},
+ {id:'linh',name:'Hoàng Mai Linh',short:'Mai Linh',ini:'ML',col:'#FDA29B',school:'Học viện Ngoại giao',level:'Năm 2 Quan hệ quốc tế',eve:true,free:'Linh hoạt',
+  bio:'Năm 2 Quan hệ quốc tế, Học viện Ngoại giao. Viết bài nghiên cứu về kinh tế tuần hoàn và trình bày tại hội thảo khoa học sinh viên 2026. Lịch học linh hoạt.',
+  skills:[{tag:'Research',quote:'Viết bài nghiên cứu về kinh tế tuần hoàn'},{tag:'Presentation',quote:'trình bày tại hội thảo khoa học sinh viên 2026'}]},
+ {id:'yen',name:'Vũ Hải Yến',short:'Hải Yến',ini:'HY',col:'#FEC84B',school:'ĐH Kinh tế TP.HCM',level:'Năm 3 Marketing',eve:true,free:'Buổi tối',
+  bio:'Năm 3 Marketing, Đại học Kinh tế TP.HCM (UEH). Phụ trách fanpage CLB 20 nghìn người theo dõi, làm bộ nhận diện cho 2 sự kiện của trường. Rảnh buổi tối.',
+  skills:[{tag:'Branding',quote:'làm bộ nhận diện cho 2 sự kiện của trường'}]},
+ {id:'han',name:'Bùi Gia Hân',short:'Gia Hân',ini:'GH',col:'#84CAFF',school:'ĐH Kiến trúc Hà Nội',level:'Năm 1 Thiết kế đồ họa',eve:false,free:'Cuối tuần',
+  bio:'Năm 1 Thiết kế đồ họa, Đại học Kiến trúc Hà Nội. Vẽ minh họa và poster cho 3 sự kiện của khoa. Rảnh cuối tuần.',
+  skills:[{tag:'Branding',quote:'Vẽ minh họa và poster cho 3 sự kiện của khoa'}]}
+];
+const TEAMS=[ // fictional teams elsewhere that lack the student's role
+ {id:'t1',name:'Nhóm Mây',comp:'ifd',size:2,max:4,col:'#A689FA',school:'ĐH Kiến trúc TP.HCM',skills:['Wireframing','Branding'],needs:[{tags:['Copywriting'],quote:'a design statement'},{tags:['Presentation'],quote:'a presentation poster in PDF format'}],src:'Submission Round'},
+ {id:'t2',name:'Nhóm Lam',comp:'ani',size:1,max:5,col:'#2BD4BD',school:'ĐH Mỹ thuật Việt Nam',skills:['Branding'],needs:[{tags:['Copywriting'],quote:'kèm thuyết minh ý tưởng'}],src:'Round 2: Đăng ký & Nộp bài trực tuyến'}
+];
+
+/* ---------- Claude outputs pre-run for the sample inputs (same prompts as live) ---------- */
+const PRE={
+profile:{university:'Đại học Kinh tế Quốc dân (NEU)',domain:'Kinh doanh',specialization:'Quản trị kinh doanh',year:'Năm 3',availability:'Buổi tối trong tuần',
+ about:'Mình là sinh viên năm 3 Quản trị kinh doanh ở NEU, trưởng ban Đối ngoại CLB Khởi nghiệp. Mình mạnh thuyết trình, đàm phán tài trợ và viết nội dung, đang tìm đội cho một cuộc thi khởi nghiệp.',
+ skills:[{tag:'Pitching',quote:'pitch ý tưởng trước hội đồng 3 giảng viên'},{tag:'Presentation',quote:'Thuyết trình vòng chung kết cuộc thi giải tình huống marketing cấp trường'},{tag:'Negotiation',quote:'Đàm phán với 6 doanh nghiệp, mang về 45 triệu đồng tài trợ'},{tag:'Validation',quote:'phỏng vấn 30 chủ quán cà phê ở Hà Nội để kiểm chứng ý tưởng app đặt bàn'},{tag:'Copywriting',quote:'Viết nội dung cho fanpage của CLB'}],
+ soft:[{tag:'Leadership',quote:'Trưởng ban Đối ngoại CLB Khởi nghiệp NEU'}],
+ looking_for:['Business Modeling','Product Thinking','Coding'],main_role:'pitch',secondary_role:'mkt'},
+rules:{
+ mit:{type:'PitchStartup',suggested_type:'',type_quote:'a startup competition',categories:['Entrepreneurship & Innovation > Startup & Venture','Business & Economics > Business Development'],team_min:null,team_max:null,team_quote:'',
+  eligibility:['UniversityStudent'],eligibility_quote:'graduate student-led ventures',
+  deadline:{date:'2026-12-31',time:'',utc_offset:'',vn_time:'',quote:'Round 1: Registration (01/10/2026 – 31/12/2026)'},
+  needs:[{role:'pitch',tags:['Pitching','Presentation'],quote:'present startup ideas through multiple pitching rounds',priority:'bắt buộc'},
+   {role:'fin',tags:['Business Modeling','Financial Planning'],quote:'commercial viability',priority:'bắt buộc'},
+   {role:'prod',tags:['Product Thinking','Wireframing'],quote:'present advanced business prototypes',priority:'bắt buộc'},
+   {role:'code',tags:['Coding'],quote:'technological innovation',priority:'bắt buộc'},
+   {role:'res',tags:['Validation','Research'],quote:'meaningful social impact',priority:'nên có'}],
+  checklist:[{task:'Hỏi BTC sinh viên đại học có được làm trưởng nhóm không',role:'all',due:'2026-12-31',quote:'Graduate student-led startup teams'},
+   {task:'Đăng ký đội trước khi vòng đăng ký đóng',role:'all',due:'2026-12-31',quote:'Round 1: Registration (01/10/2026 – 31/12/2026)'},
+   {task:'Viết venture proposal theo ba tiêu chí chấm',role:'pitch',due:'2026-12-31',quote:'submit their venture proposals for evaluation based on innovation, commercial potential, and social impact'},
+   {task:'Lập mô hình kinh doanh chứng minh tiềm năng thương mại',role:'fin',due:'2026-12-31',quote:'commercial potential'},
+   {task:'Mô tả công nghệ cốt lõi trong proposal',role:'code',due:'2026-12-31',quote:'technological innovation'},
+   {task:'Hoàn thiện prototype kinh doanh cho vòng chung kết',role:'prod',due:'2027-03-31',quote:'present advanced business prototypes'},
+   {task:'Luyện pitch trước hội đồng giám khảo',role:'pitch',due:'2027-03-31',quote:'pitch their ventures before a judging panel'}],
+  flags:[{field:'eligibility',text:'Thể lệ nói đội do học viên sau đại học dẫn dắt, nhưng hustlyspace đang ghi đối tượng là Sinh viên đại học và Người đi làm.',quote:'Graduate student-led startup teams'},
+   {field:'dates',text:'Ngày kết thúc đang hiển thị là 01/03/2027, sớm hơn vòng chung kết kéo tới 31/03/2027.',quote:'Round 3: Final Round (31/12/2026 – 31/03/2027)'},
+   {field:'team',text:'Thể lệ không ghi số người mỗi đội; con số 3–5 đang hiển thị cần BTC xác nhận.',quote:''},
+   {field:'submission',text:'Đội phải nộp proposal nhưng thể lệ không nói nộp ở đâu; nhận bài ngay trên hustlyspace để BTC có danh sách đội.',quote:'submit their venture proposals'}]},
+ art:{type:'NONE',suggested_type:'Thiết kế & Nghệ thuật',type_quote:'sân chơi nghệ thuật trực tuyến quốc tế',categories:['Creativity & Media > Graphic & UI Design','Science & Research > Environmental Science'],team_min:1,team_max:1,team_quote:'khuyến khích thí sinh thể hiện suy nghĩ và góc nhìn cá nhân',
+  eligibility:['HighSchoolStudent','UniversityStudent','Professional'],eligibility_quote:'mở đơn miễn phí cho mọi lứa tuổi trên toàn cầu',
+  deadline:{date:'2026-12-21',time:'23:59',utc_offset:'+08:00',vn_time:'22:59 21/12/2026',quote:'trước 23:59 ngày 21/12/2026 (giờ Bắc Kinh, UTC+8)'},
+  needs:[],
+  checklist:[{task:'Hoàn thành tác phẩm về đa dạng sinh học',role:'all',due:'2026-12-21',quote:'Thí sinh thực hiện tác phẩm'},
+   {task:'Gửi tác phẩm qua email BTC trước 22:59 giờ Việt Nam',role:'all',due:'2026-12-21',quote:'gửi qua email chính thức của BTC trước 23:59 ngày 21/12/2026 (giờ Bắc Kinh, UTC+8)'},
+   {task:'Theo dõi danh sách chung khảo',role:'all',due:'2027-01-31',quote:'BTC công bố danh sách dự kiến khoảng 600 tác phẩm'},
+   {task:'Theo dõi kết quả đoạt giải',role:'all',due:'2027-02-28',quote:'Chính thức công bố khoảng 200 tác phẩm đạt giải'}],
+  flags:[{field:'type',text:'Đây là cuộc thi vẽ, không phải Hackathon, và không loại nào trong 5 loại hiện có mô tả đúng.',quote:'sân chơi nghệ thuật trực tuyến quốc tế'},
+   {field:'team_matching',text:'Cuộc thi cá nhân (Đội 1–1) nhưng Team matching đang bật, 2 người đang chờ ghép đội vô ích.',quote:'khuyến khích thí sinh thể hiện suy nghĩ và góc nhìn cá nhân'},
+   {field:'deadline',text:'23:59 giờ Bắc Kinh là 22:59 giờ Việt Nam, sớm hơn 1 tiếng so với hạn hustlyspace đang đếm ngược.',quote:'trước 23:59 ngày 21/12/2026 (giờ Bắc Kinh, UTC+8)'},
+   {field:'submission',text:'Bài dự thi nộp qua email; nhận bài trên hustlyspace để BTC có danh sách thí sinh và bài nộp.',quote:'gửi qua email chính thức của BTC'}]}},
+invites:{
+ ngoc:'Chào Bảo Ngọc, mình là Minh Anh, năm 3 Quản trị kinh doanh ở NEU. Mình đang lập đội thi MIT $50K Vietnam, cuộc thi khởi nghiệp do MIT Sloan ASEAN Office tổ chức, đội 3–5 người, hạn đăng ký 31/12/2026. Thể lệ chấm nặng phần "commercial viability", và mình thấy bạn từng dựng mô hình dòng tiền 3 năm và tham gia định giá 4 startup giai đoạn hạt giống, nên rất muốn mời bạn lo phần tài chính và mô hình kinh doanh. Hiện mình lo pitch, và đang mời thêm một bạn bên Bách khoa làm sản phẩm. Tối thứ 3 hoặc thứ 5 này bạn có 15 phút gọi nhanh không?',
+ huy:'Chào Đức Huy, mình là Minh Anh, năm 3 Quản trị kinh doanh ở NEU. Mình đang lập đội thi MIT $50K Vietnam, cuộc thi khởi nghiệp do MIT Sloan ASEAN Office tổ chức, đội 3–5 người, hạn đăng ký 31/12/2026. Vòng chung kết yêu cầu "advanced business prototypes", và bạn từng làm MVP web đặt lịch khám bằng React và Node.js, tự vẽ wireframe trên Figma, nên mình muốn mời bạn lo phần sản phẩm và công nghệ. Hiện mình lo pitch, và đang mời thêm một bạn cao học Ngoại thương làm tài chính. Tối nay hoặc tối mai bạn có 15 phút gọi nhanh không?'},
+why:{
+ ngoc:[{text:'Đội còn thiếu người lo tài chính, mà thể lệ chấm cả tiềm năng thương mại.',quote:'evaluation based on innovation, commercial potential, and social impact',source:'rules'},
+  {text:'Bạn từng dựng mô hình dòng tiền và định giá startup, đúng phần việc đang trống.',quote:'Dựng mô hình dòng tiền 3 năm',source:'profile'},
+  {text:'Thể lệ nhắc tới đội do học viên sau đại học dẫn dắt, và bạn đang học cao học.',quote:'Graduate student-led startup teams',source:'rules'}],
+ huy:[{text:'Vòng chung kết cần prototype kinh doanh, và đội chưa có ai làm sản phẩm.',quote:'present advanced business prototypes',source:'rules'},
+  {text:'Bạn đã làm MVP web cho một nhóm khởi nghiệp sinh viên, có người dùng thật.',quote:'300 người dùng thử trong tháng đầu',source:'profile'},
+  {text:'Trưởng nhóm cũng rảnh buổi tối, dễ hẹn họp.',quote:'Rảnh buổi tối trong tuần',source:'sender'}]}
+};
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFC').replace(/[“”"]/g,'"').replace(/\s+/g,' ').trim().toLowerCase();
+const inText=(q,src)=>!!q&&norm(q).length>2&&norm(src).includes(norm(q));
+const app=document.getElementById('app');
+const person=id=>PEOPLE.find(p=>p.id===id);
+const comp=id=>COMPS.find(c=>c.id===id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const fmtD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const nf=n=>Number(n).toLocaleString('vi-VN');
+const roleN=id=>ROLES[id]?.n||id;
+const rolesOfTag=t=>Object.keys(ROLES).filter(r=>ROLES[r].t.includes(t));
+const ICONS={users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',left:'<path d="m15 18-6-6 6-6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',folder:'<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',chev:'<path d="m6 9 6 6 6-6"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',menu:'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>'};
+const I=(n,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+function daysLeft(dl){const ms=new Date(dl)-Date.now();if(ms<=0)return {txt:'Closed',d:-1};const d=Math.floor(ms/864e5);if(d>=30){const m=Math.round(d/30);return {txt:`${m} month${m>1?'s':''} left to apply`,d}}return {txt:`${d}d left to apply`,d}}
+const dlPill=dl=>{const x=daysLeft(dl);return `<span class="dl ${x.d<0||x.d<=2?'red':x.d<=6?'amber':''}">${esc(x.txt)}</span>`};
+const srcOf=(q,text)=>{const nq=norm(q);const line=String(text).split('\n').find(l=>norm(l).includes(nq));if(!line)return '';const m=line.match(/^Round (\d+): ([^(]+?) \(/);return m?`Round ${m[1]}: ${m[2]}`:'Mô tả cuộc thi'};
+const quote=(q,src)=>q?`<q class="q">${esc(q)}</q>${src?`<span class="src">${esc(src)}</span>`:''}`:'';
+const LABEL={live:'Claude vừa đọc',prerun:'Kết quả Claude chạy sẵn cho dữ liệu mẫu',fallback:'Bản dự phòng không có AI',busy:'Claude đang đọc'};
+const aiTag=(by,extra)=>`<span class="ai ${by==='fallback'?'fallback':''} ${by==='busy'?'busy':''}">${esc(LABEL[by]||LABEL.prerun)}${extra?' · '+esc(extra):''}</span>`;
+
+/* ---------- validation of Claude output (trust boundary) ---------- */
+const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+function vProfile(d,src){
+ const o=d&&typeof d==='object'?d:{};let dropped=0;const seen=new Set();
+ const items=(a,pool,max)=>{const out=[];for(const x of Array.isArray(a)?a:[]){if(x&&pool.includes(x.tag)&&!seen.has(x.tag)&&inText(x.quote,src)&&out.length<max){seen.add(x.tag);out.push({tag:x.tag,quote:str(x.quote,220)})}else dropped++}return out};
+ const skills=items(o.skills,HARD,5),soft=items(o.soft,SOFT,2);
+ const have=new Set(skills.map(s=>s.tag));
+ const lf=[...new Set((Array.isArray(o.looking_for)?o.looking_for:[]).filter(t=>HARD.includes(t)&&!have.has(t)))].slice(0,3);
+ const r=x=>Object.hasOwn(ROLES,x)?x:'';
+ return {university:str(o.university,120),domain:str(o.domain,80),specialization:str(o.specialization,80),year:str(o.year,40),availability:str(o.availability,80),about:str(o.about,300),skills,soft,looking_for:lf,main_role:r(o.main_role)||topRoles(skills)[0]||'',secondary_role:r(o.secondary_role)||topRoles(skills)[1]||'',dropped};
+}
+function topRoles(skills){const c={};for(const s of skills)for(const r of rolesOfTag(s.tag))c[r]=(c[r]||0)+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])}
+function vRules(d,src){
+ const o=d&&typeof d==='object'?d:{};
+ const q=x=>inText(x,src)?str(x,240):'';
+ const type=Object.hasOwn(TYPES,o.type)?o.type:'NONE';
+ const int=v=>Number.isInteger(v)&&v>0&&v<=100?v:null;
+ const dl=o.deadline&&typeof o.deadline==='object'?o.deadline:{};
+ const seenR=new Set();
+ const needs=(Array.isArray(o.needs)?o.needs:[]).map(n=>{if(!n||!Object.hasOwn(ROLES,n.role)||seenR.has(n.role)||!inText(n.quote,src))return null;const tags=(Array.isArray(n.tags)?n.tags:[]).filter(t=>ROLES[n.role].t.includes(t)).slice(0,2);if(!tags.length)return null;seenR.add(n.role);return {role:n.role,tags,quote:str(n.quote,240),priority:n.priority==='nên có'?'nên có':'bắt buộc'}}).filter(Boolean).slice(0,6);
+ const FIELDS=['type','team','eligibility','deadline','submission','team_matching','dates'];
+ let tmin=int(o.team_min),tmax=int(o.team_max);if(tmin&&tmax&&tmin>tmax)[tmin,tmax]=[tmax,tmin];
+ return {type,suggested_type:type==='NONE'?str(o.suggested_type,40):'',type_quote:q(o.type_quote),
+  categories:(Array.isArray(o.categories)?o.categories:[]).filter(c=>CATS.includes(c)).slice(0,3),
+  team_min:tmin,team_max:tmax,team_quote:q(o.team_quote),
+  eligibility:(Array.isArray(o.eligibility)?o.eligibility:[]).filter(e=>Object.hasOwn(ELIG,e)),eligibility_quote:q(o.eligibility_quote),
+  deadline:{date:/^\d{4}-\d{2}-\d{2}$/.test(dl.date)?dl.date:'',time:/^\d{2}:\d{2}$/.test(dl.time)?dl.time:'',utc_offset:str(dl.utc_offset,8),vn_time:str(dl.vn_time,40),quote:q(dl.quote)},
+  needs,
+  checklist:(Array.isArray(o.checklist)?o.checklist:[]).filter(c=>c&&str(c.task,90)).slice(0,8).map(c=>({task:str(c.task,90),role:Object.hasOwn(ROLES,c.role)?c.role:'all',due:/^\d{4}-\d{2}-\d{2}$/.test(c.due)?c.due:'',quote:q(c.quote)})),
+  flags:(Array.isArray(o.flags)?o.flags:[]).filter(f=>f&&FIELDS.includes(f.field)&&str(f.text,240)).slice(0,6).map(f=>({field:f.field,text:str(f.text,240),quote:q(f.quote)}))};
+}
+function vReasons(d,srcs){return (Array.isArray(d?.reasons)?d.reasons:[]).filter(r=>r&&str(r.text,200)&&Object.hasOwn(srcs,r.source)&&inText(r.quote,srcs[r.source])).slice(0,4).map(r=>({text:str(r.text,200),quote:str(r.quote,200),source:r.source}))}
+
+// self-checks: every pre-run quote must exist verbatim in its source, and validators must keep them
+{
+ const ok=(c,m)=>{if(!c)console.error('Self-check failed: '+m)};
+ ok(vProfile(PRE.profile,SAMPLE).skills.length===5&&vProfile(PRE.profile,SAMPLE).dropped===0,'profile quotes');
+ for(const k of ['mit','art']){const v=vRules(PRE.rules[k],RULES_TEXT[k]);ok(v.needs.length===PRE.rules[k].needs.length,'needs '+k);ok(v.checklist.every((c,i)=>c.quote===PRE.rules[k].checklist[i].quote),'checklist '+k);ok(v.flags.every((f,i)=>f.quote===PRE.rules[k].flags[i].quote),'flags '+k)}
+ for(const p of PEOPLE)for(const s of p.skills)ok(inText(s.quote,p.bio)&&TAGS.includes(s.tag),'person '+p.id);
+ for(const c of COMPS)for(const n of c.needs||[])ok(ROLES[n.role]&&n.tags.every(t=>ROLES[n.role].t.includes(t)),'comp '+c.id);
+ for(const id of ['ngoc','huy'])ok(vReasons({reasons:PRE.why[id]},{rules:RULES_TEXT.mit,profile:person(id).bio,sender:SAMPLE}).length===3,'why '+id);
+ ok(vProfile({skills:[{tag:'Teamwork',quote:'Nguyễn Minh Anh'},{tag:'Coding',quote:'không có trong văn bản'}]},SAMPLE).skills.length===0,'reject');
+ ok(HARD.length===15&&SOFT.length===13,'tag split');
+}
+
+/* ---------- keyword fallback when Claude is not available and input is custom ---------- */
+const KW={Pitching:['pitch'],Presentation:['thuyết trình','trình bày','present'],Negotiation:['đàm phán','thương lượng','negotiat'],Storytelling:['kể chuyện','storytelling'],Research:['nghiên cứu','research'],Validation:['phỏng vấn','kiểm chứng','validate','user interview'],'Product Thinking':['sản phẩm','product','tính năng','mvp'],Wireframing:['wireframe','figma','prototype'],Branding:['nhận diện','thương hiệu','brand','poster','đồ họa','minh họa'],Copywriting:['viết nội dung','content','copywriting','bài đăng','viết bài'],Coding:['lập trình','code','react','python','javascript','node','backend','frontend','technolog'],'Data Analysis':['dữ liệu','data','sql','thống kê','dashboard'],'Financial Planning':['tài chính','dòng tiền','ngân sách','dự toán','finance','financial'],'Business Modeling':['mô hình kinh doanh','business plan','định giá','business model','commercial'],Fundraising:['gọi vốn','fundraising']};
+const kwRe=k=>new RegExp('(^|[^\\p{L}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu');
+function clauses(t){return String(t).split(/[\n.;:]+/).map(s=>s.trim()).filter(s=>s.length>3)}
+function kwProfile(text){
+ const cl=clauses(text),skills=[];
+ for(const [tag,ks] of Object.entries(KW)){if(skills.length>=5)break;const hit=cl.find(c=>ks.some(k=>kwRe(k).test(c)));if(hit)skills.push({tag,quote:hit.slice(0,160)})}
+ const uni=(text.match(/(Đại học|ĐH|Học viện|University)[^,.\n]{2,60}/i)||[''])[0].trim();
+ const yr=(text.match(/năm\s*(\d)/i)||[])[1];
+ const have=new Set(skills.map(s=>s.tag));
+ return {...vProfile({university:uni,year:yr?'Năm '+yr:'',skills,looking_for:['Business Modeling','Product Thinking','Coding','Financial Planning'].filter(t=>!have.has(t))},text)};
+}
+function kwRules(text){
+ const t=text.toLowerCase(),cl=clauses(text);
+ const find=ks=>cl.find(c=>ks.some(k=>kwRe(k).test(c)))||'';
+ let type='NONE',sug='';
+ if(/hackathon/.test(t))type='Hackathon';else if(/case/.test(t))type='CaseCompetition';else if(/startup|khởi nghiệp|venture/.test(t))type='PitchStartup';else if(/debate|tranh biện|mun\b/.test(t))type='DebateMUN';else if(/research|paper|nghiên cứu/.test(t))type='ResearchPaper';
+ if(/nghệ thuật|vẽ|art\b|poster|minh họa|nhiếp ảnh|photo/.test(t)){type='NONE';sug='Thiết kế & Nghệ thuật'}
+ const needs=[];const add=(role,tags,ks)=>{const q=find(ks);if(q)needs.push({role,tags,quote:q.slice(0,160),priority:'bắt buộc'})};
+ add('pitch',['Pitching','Presentation'],['pitch','thuyết trình','present']);add('fin',['Business Modeling','Financial Planning'],['commercial','tài chính','business model','doanh thu','financial']);add('prod',['Product Thinking','Wireframing'],['prototype','sản phẩm','product']);add('code',['Coding'],['technolog','lập trình','code','app','software']);add('res',['Research','Validation'],['research','nghiên cứu','impact']);add('mkt',['Copywriting','Branding'],['marketing','thương hiệu','brand']);
+ const tm=text.match(/(\d+)\s*[–-]\s*(\d+)\s*(người|members|thành viên)/i);
+ const solo=/cá nhân|individual/i.test(text)&&!tm;
+ const dates=[...text.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].map(m=>`${m[3]}-${m[2]}-${m[1]}`);
+ return vRules({type,suggested_type:sug,team_min:tm?+tm[1]:solo?1:null,team_max:tm?+tm[2]:solo?1:null,eligibility:[/high school|thpt|học sinh/i.test(text)&&'HighSchoolStudent',/universit|sinh viên|graduate/i.test(text)&&'UniversityStudent',/professional|người đi làm/i.test(text)&&'Professional'].filter(Boolean),deadline:{date:dates[1]||dates[0]||''},needs:solo?[]:needs,checklist:[],flags:[]},text);
+}
+
+/* ---------- state ---------- */
+const S0=()=>({step:1,text:SAMPLE,prof:null,profBy:'',open:true,rules:{},rulesBy:{},sel:null,tab:'people',drafts:{},draftBy:{},sent:false,why:{},whyBy:{},accepted:false,applied:false,tasks:{},kept:false,btc:'mit',btcText:{},btcRes:{},btcBy:{},btcFix:{},pushed:false,strengthFrom:null});
+let S=S0();
+const hot=window.claude?.hot;
+const B=new Set(); // in-flight Claude calls
+let ai=null;
+window.claude?.use?.('sample').then(s=>{if(!s)return;ai=s;const a=document.activeElement;if(a&&a.matches('textarea,input'))paintBar();else render()},()=>{});
+
+const sampleCtx=()=>S.text===SAMPLE;
+const prof=()=>S.prof||PRE.profile;
+const profBy=()=>S.prof?S.profBy:'prerun';
+const rulesFor=k=>S.rules[k]||PRE.rules[k];
+const rulesBy=k=>S.rules[k]?S.rulesBy[k]:'prerun';
+const myTags=()=>new Set(prof().skills.map(s=>s.tag));
+const needsMit=()=>rulesFor('mit').needs;
+const covers=(tags,n)=>n.tags.some(t=>tags.has(t));
+const missing=()=>{const m=myTags();return needsMit().filter(n=>!covers(m,n))};
+const GRAD=/graduate/i.test(RULES_TEXT.mit);
+
+/* ---------- deterministic matching (no AI): greedy set cover over the needed tags ---------- */
+function score(p,miss){
+ const tags=new Set(p.skills.map(s=>s.tag));
+ const cover=miss.filter(n=>covers(tags,n));
+ if(!cover.length)return {p,cover,fit:0,parts:[],ev:[]};
+ const ev=p.skills.filter(s=>cover.some(n=>n.tags.includes(s.tag)));
+ const parts=[[`Bù ${cover.length} vai còn thiếu`,50+15*(cover.length-1)],[`${ev.length} bằng chứng khớp vai`,Math.min(20,10*ev.length)]];
+ if(p.eve)parts.push(['Rảnh buổi tối như trưởng nhóm',10]);
+ if(GRAD&&p.grad)parts.push(['Học viên sau đại học, thể lệ có nhắc',8]);
+ return {p,cover,ev,parts,fit:Math.min(98,parts.reduce((a,x)=>a+x[1],0))};
+}
+function suggest(){
+ const all=missing(),room=comp('mit').max-1;let miss=all.slice();const picks=[];
+ while(miss.length&&picks.length<room){
+  const best=PEOPLE.filter(p=>!picks.includes(p)).map(p=>score(p,miss)).filter(x=>x.cover.length).sort((a,b)=>b.cover.length-a.cover.length||b.fit-a.fit)[0];
+  if(!best)break;picks.push(best.p);miss=miss.filter(n=>!best.cover.includes(n));
+ }
+ return {main:picks.map(p=>score(p,all)),alt:PEOPLE.filter(p=>!picks.includes(p)).map(p=>score(p,all)).filter(x=>x.cover.length).sort((a,b)=>b.fit-a.fit),uncovered:miss,all};
+}
+{const s=suggest();if(s.main.map(x=>x.p.id).join()!=='huy,ngoc')console.error('Self-check failed: set cover')}
+const ensureSel=()=>{if(!Array.isArray(S.sel))S.sel=suggest().main.map(x=>x.p.id);return S.sel};
+const selPeople=()=>ensureSel().map(person).filter(Boolean);
+const receiver=()=>{const ps=selPeople();const t=n=>n.role==='fin';return ps.find(p=>missing().filter(t).some(n=>covers(new Set(p.skills.map(s=>s.tag)),n)))||ps[0]||person('ngoc')};
+const coverOwner=n=>{if(covers(myTags(),n))return ME.short;const p=selPeople().find(p=>covers(new Set(p.skills.map(s=>s.tag)),n));return p?p.short:''};
+const roleOwner=r=>{if(r==='all')return 'Cả đội';const n=needsMit().find(n=>n.role===r);if(n)return coverOwner(n)||'Chưa có người';const t=new Set(ROLES[r]?.t||[]);if(prof().skills.some(s=>t.has(s.tag)))return ME.short;const p=selPeople().find(p=>p.skills.some(s=>t.has(s.tag)));return p?p.short:'Cả đội'};
+
+/* ---------- profile strength (hustly's 12-item widget) ---------- */
+const TODO=[['birthday','Add your birthday'],['gender','Add your gender'],['province','Add your province'],['tribe','Pick your tribe'],['social','Add a social link'],['university','Add your university'],['about','Write your About me'],['skills','Show your skillsets'],['project','Add a project'],['competition','Add a joined or hosted competition'],['cv','Add your CV']];
+function doneSet(withComp){const p=S.prof,d=new Set();if(p){if(p.university)d.add('university');if(p.about)d.add('about');if(p.skills.length)d.add('skills');if(S.text.trim().length>=40)d.add('cv')}if(withComp)d.add('competition');return d}
+const strength=d=>{const n=1+d.size;return {n,pct:Math.round(n/12*100)}};
+
+/* ---------- prompts (the same text produced the pre-run outputs above) ---------- */
+const ROLE_LIST=Object.entries(ROLES).map(([k,r])=>`${k} = ${r.n}: ${r.t.join(', ')}`).join('\n');
+const P_PROFILE=text=>`Bạn đọc hồ sơ cho hustlyspace, nền tảng cuộc thi sinh viên Việt Nam. Người dùng dán CV, đoạn LinkedIn hoặc vài dòng tự giới thiệu. Hãy điền các trường hồ sơ mà hustlyspace đã có, mỗi kỹ năng kèm bằng chứng.
+
+Quy tắc:
+1. skills: tối đa 5 tag, chỉ chọn trong TAG NGHỀ bên dưới, viết đúng chính tả. Mỗi tag kèm "quote": đoạn trích nguyên văn 3–25 từ, chép đúng từng chữ từ văn bản, cho thấy người này đã làm việc đó. Không có đoạn trích thì không chọn tag.
+2. soft: tối đa 2 tag trong KỸ NĂNG CHUNG, chỉ khi văn bản có việc cụ thể làm bằng chứng (ví dụ giữ chức trưởng ban). Cũng kèm "quote" nguyên văn.
+3. looking_for: tối đa 3 tag nghề mà người này chưa có nhưng đội ở loại cuộc thi họ muốn thi thường cần.
+4. main_role, secondary_role: mã vai trong BẢNG VAI, suy ra từ skills.
+5. university, domain (ngành lớn), specialization (chuyên ngành), year, availability (thời gian rảnh): lấy từ văn bản, không có thì để "".
+6. about: 1–2 câu tiếng Việt, xưng "mình", tối đa 300 ký tự, chỉ dùng thông tin có trong văn bản.
+Không bịa thông tin. Trả về đúng một JSON theo mẫu, không thêm chữ nào khác:
+{"university":"","domain":"","specialization":"","year":"","availability":"","about":"","skills":[{"tag":"","quote":""}],"soft":[{"tag":"","quote":""}],"looking_for":[],"main_role":"","secondary_role":""}
+
+TAG NGHỀ:
+${HARD.map(t=>`${t}: ${TAG_VI[t]}`).join('\n')}
+
+KỸ NĂNG CHUNG:
+${SOFT.join(', ')}
+
+BẢNG VAI:
+${ROLE_LIST}
+
+Văn bản:
+"""
+${text.slice(0,6000)}
+"""`;
+const P_RULES=(text,current)=>`Bạn đọc thể lệ cuộc thi cho hustlyspace. Từ thể lệ dưới đây (mô tả và các vòng thi), điền các trường của form đăng cuộc thi và cho biết một đội dự thi cần những vai nào. Mỗi giá trị kèm "quote": đoạn trích nguyên văn, chép đúng từng chữ từ thể lệ. Thể lệ không nói thì để null hoặc "" và quote "", không đoán.
+
+Các trường:
+- type: một trong ${Object.keys(TYPES).join(' | ')}; nếu không loại nào đúng thì "NONE" và đề xuất suggested_type (tên loại mới, tiếng Việt, ngắn).
+- categories: 1–3 mục, chép đúng từ DANH MỤC.
+- team_min, team_max: số người mỗi bài dự thi (số nguyên).
+- eligibility: tập con của HighSchoolStudent, UniversityStudent, Professional.
+- deadline: hạn đăng ký hoặc nộp bài sớm nhất: date "YYYY-MM-DD", time "HH:MM" nếu có, utc_offset nếu thể lệ ghi múi giờ, vn_time là giờ Việt Nam (UTC+7) tương ứng dạng "HH:MM DD/MM/YYYY" nếu thể lệ dùng múi giờ khác.
+- needs: các vai đội cần, để mảng rỗng nếu thi cá nhân. Mỗi vai: role (mã trong BẢNG VAI), tags (1–2 tag thuộc đúng vai đó), quote, priority ("bắt buộc" hoặc "nên có").
+- checklist: 4–7 việc đội phải làm theo thứ tự thời gian. Mỗi việc: task (tiếng Việt, tối đa 12 từ, bắt đầu bằng động từ), role (mã vai hoặc "all"), due ("YYYY-MM-DD"), quote.
+- flags: chỗ thể lệ khác với thông tin hustlyspace đang hiển thị, hoặc điều BTC nên sửa. Mỗi flag: field (type | team | eligibility | deadline | dates | submission | team_matching), text (1 câu tiếng Việt, cụ thể), quote.
+
+Thông tin hustlyspace đang hiển thị:
+${current}
+
+Trả về đúng một JSON, không thêm chữ nào khác:
+{"type":"","suggested_type":"","type_quote":"","categories":[],"team_min":null,"team_max":null,"team_quote":"","eligibility":[],"eligibility_quote":"","deadline":{"date":"","time":"","utc_offset":"","vn_time":"","quote":""},"needs":[{"role":"","tags":[],"quote":"","priority":""}],"checklist":[{"task":"","role":"","due":"","quote":""}],"flags":[{"field":"","text":"","quote":""}]}
+
+DANH MỤC:
+${CATS.join('\n')}
+
+BẢNG VAI:
+${ROLE_LIST}
+
+Thể lệ:
+"""
+${text.slice(0,8000)}
+"""`;
+function P_INVITE(p,cov,others){
+ const c=comp('mit'),pr=prof();
+ const mine=prof().skills.slice(0,3).map(s=>s.tag).join(', ');
+ return `Viết tin nhắn mời vào đội thi, gửi trong hustlyspace. Tiếng Việt, giọng sinh viên lịch sự và tự nhiên, xưng "mình", gọi "bạn". 3–5 câu, không emoji, không tiêu đề, không lời chào kết kiểu thư.
+Bắt buộc: (1) nhắc đúng một việc cụ thể trong hồ sơ người nhận, dùng chi tiết trong trích dẫn; (2) nói rõ phần việc họ sẽ lo và câu thể lệ cần phần đó; (3) nói đội hiện có ai; (4) nêu hạn đăng ký; (5) kết bằng lời rủ gọi 15 phút vào lúc người nhận rảnh. Nếu người nhận chưa mở cuộc thi này, giới thiệu cuộc thi trong một câu. Không hứa điều không có trong dữ liệu.
+Chỉ trả về nội dung tin nhắn.
+
+Người gửi: ${ME.name}${pr.year?', '+pr.year.toLowerCase():''}${pr.specialization?' '+pr.specialization:''}${pr.university?', '+pr.university:''}. Vai: ${roleN(pr.main_role)||'chưa rõ'} (${mine}). Rảnh: ${pr.availability||'chưa ghi'}.
+Cuộc thi: ${c.t} (${c.org}). Đội ${c.min}–${c.max} người. Hạn đăng ký 31/12/2026.
+Đội hiện có: ${ME.short}${others.length?'; đang mời thêm: '+others.map(o=>`${o.name} (${score(o,missing()).cover.map(n=>roleN(n.role)).join(', ')})`).join('; '):''}.
+Người nhận: ${p.name}, ${p.level}, ${p.school}. Đã mở cuộc thi này: chưa. Rảnh: ${p.free}.
+Hồ sơ người nhận: "${p.bio}"
+Phần việc người nhận sẽ lo: ${cov.map(n=>`${roleN(n.role)} (${p.skills.filter(s=>n.tags.includes(s.tag)).map(s=>`${s.tag}: "${s.quote}"`).join('; ')})`).join('; ')}
+Câu thể lệ cần phần này: ${cov.map(n=>`"${n.quote}"`).join('; ')}`;
+}
+const P_WHY=(p,cov)=>`Người nhận lời mời vào đội thi hỏi: "Vì sao tôi được gợi ý?". Viết 3 lý do ngắn bằng tiếng Việt (mỗi lý do tối đa 25 từ, gọi người nhận là "bạn"). Mỗi lý do kèm đúng một trích dẫn nguyên văn, chép đúng từng chữ từ một trong ba nguồn: thể lệ (source "rules"), hồ sơ người nhận (source "profile"), hồ sơ trưởng nhóm (source "sender"). Không bịa.
+Trả về đúng một JSON: {"reasons":[{"text":"","quote":"","source":"rules|profile|sender"}]}
+
+Vai người nhận sẽ lấp: ${cov.map(n=>roleN(n.role)).join(', ')}
+Thể lệ:
+"""
+${RULES_TEXT.mit}
+"""
+Hồ sơ người nhận (${p.name}):
+"""
+${p.bio}
+"""
+Hồ sơ trưởng nhóm (${ME.name}):
+"""
+${S.text.slice(0,3000)}
+"""`;
+
+/* ---------- Claude calls: only from clicks, once each, never retried in a loop ---------- */
+function aiFail(e){
+ const c=e?.code;
+ if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){ai=null;toast('Claude không dùng được ở trang này. Đang dùng kết quả chạy sẵn.')}
+ else if(c==='rate_limited')toast('Claude đang hết lượt gọi, thử lại sau ít phút.');
+ else if(c!=='cancelled')toast('Claude chưa trả lời được. Đang dùng bản dự phòng.');
+}
+function runProfile(){
+ const text=S.text.trim();if(!text||B.has('profile'))return;
+ const from=strength(doneSet()).pct;
+ const done=(r,by)=>{S.prof=r;S.profBy=by;S.strengthFrom=from;B.delete('profile');render();focusSel('#res-h')};
+ B.add('profile');render();
+ if(ai){ai.json(P_PROFILE(text),{modelTier:'quick'}).then(d=>{const r=vProfile(d,text);if(!r.skills.length)throw {code:'empty'};done(r,'live')}).catch(e=>{if(e?.code!=='empty')aiFail(e);done(sampleCtx()?{...PRE.profile,dropped:0}:kwProfile(text),sampleCtx()?'prerun':'fallback')});return}
+ setTimeout(()=>done(sampleCtx()?{...PRE.profile,dropped:0}:kwProfile(text),sampleCtx()?'prerun':'fallback'),RM.matches?0:450);
+}
+function runRulesMit(){
+ if(!ai||S.rules.mit||B.has('rules:mit'))return;
+ B.add('rules:mit');
+ ai.json(P_RULES(RULES_TEXT.mit,curText('mit')),{modelTier:'quick'}).then(d=>{const r=vRules(d,RULES_TEXT.mit);if(r.needs.length){S.rules.mit=r;S.rulesBy.mit='live';if(S.sel&&!S.sent)S.sel=null}},aiFail).finally(()=>{B.delete('rules:mit');if(S.step===3)render()});
+}
+function runInvites(){
+ const others=selPeople();
+ for(const p of others){
+  if(S.draftBy[p.id]==='live'||S.drafts[p.id]&&S.draftBy[p.id]==='edited')continue;
+  const cov=score(p,missing()).cover;
+  if(ai&&!B.has('inv:'+p.id)&&!S.sent){
+   B.add('inv:'+p.id);S.drafts[p.id]='';
+   ai(P_INVITE(p,cov,others.filter(o=>o!==p)),{modelTier:'quick',onText:({text})=>{S.drafts[p.id]=text;const t=document.getElementById('d-'+p.id);if(t)t.value=text}})
+    .then(r=>{S.drafts[p.id]=str(r?.text||S.drafts[p.id],1200);S.draftBy[p.id]='live'},e=>{aiFail(e);fallbackDraft(p,cov)})
+    .finally(()=>{B.delete('inv:'+p.id);if(S.step===5)render()});
+  }else if(!S.drafts[p.id])fallbackDraft(p,cov);
+ }
+}
+function fallbackDraft(p,cov){
+ if(sampleCtx()&&PRE.invites[p.id]&&rulesBy('mit')==='prerun'){S.drafts[p.id]=PRE.invites[p.id];S.draftBy[p.id]='prerun';return}
+ const ev=p.skills.find(s=>cov.some(n=>n.tags.includes(s.tag)))||p.skills[0];
+ S.drafts[p.id]=`Chào ${p.short}, mình là ${ME.short} (${ME.school}). Mình đang lập đội thi MIT $50K Vietnam, đội 3–5 người, hạn đăng ký 31/12/2026. Đội đang cần người lo ${cov.map(n=>roleN(n.role).toLowerCase()).join(' và ')||'một phần việc'}, và hồ sơ của bạn có ghi "${ev?ev.quote:''}", nên mình muốn mời bạn vào đội. Bạn có 15 phút gọi nhanh trong tuần này không?`;
+ S.draftBy[p.id]='fallback';
+}
+function runWhy(){
+ const p=receiver();if(S.why[p.id]&&S.whyBy[p.id]==='live')return;
+ const cov=score(p,missing()).cover,srcs={rules:RULES_TEXT.mit,profile:p.bio,sender:S.text};
+ const fb=()=>{if(sampleCtx()&&PRE.why[p.id]){S.why[p.id]=PRE.why[p.id];S.whyBy[p.id]='prerun';return}
+  const ev=p.skills.find(s=>cov.some(n=>n.tags.includes(s.tag)))||p.skills[0];
+  S.why[p.id]=[...cov.map(n=>({text:`Đội còn thiếu ${roleN(n.role).toLowerCase()}, thể lệ cần phần này.`,quote:n.quote,source:'rules'})).slice(0,2),ev&&{text:'Hồ sơ của bạn có bằng chứng cho đúng vai này.',quote:ev.quote,source:'profile'}].filter(Boolean);S.whyBy[p.id]='fallback'};
+ if(ai&&!B.has('why:'+p.id)){
+  B.add('why:'+p.id);
+  ai.json(P_WHY(p,cov),{modelTier:'quick'}).then(d=>{const r=vReasons(d,srcs);if(!r.length)throw {code:'empty'};S.why[p.id]=r;S.whyBy[p.id]='live'}).catch(e=>{if(e?.code!=='empty')aiFail(e);fb()}).finally(()=>{B.delete('why:'+p.id);if(S.step===6)render()});
+  if(!S.why[p.id])fb();
+ }else if(!S.why[p.id])fb();
+}
+function runBtc(){
+ const k=S.btc,text=(S.btcText[k]??RULES_TEXT[k]).trim();if(!text||B.has('btc'))return;
+ const isSample=text===RULES_TEXT[k].trim();
+ const done=(r,by)=>{S.btcRes[k]=r;S.btcBy[k]=by;S.btcFix[k]={};B.delete('btc');render();focusSel('#btc-h')};
+ B.add('btc');render();
+ if(ai){ai.json(P_RULES(text,curText(k)),{modelTier:'quick'}).then(d=>done(vRules(d,text),'live')).catch(e=>{aiFail(e);done(isSample?PRE.rules[k]:kwRules(text),isSample?'prerun':'fallback')});return}
+ setTimeout(()=>done(isSample?PRE.rules[k]:kwRules(text),isSample?'prerun':'fallback'),RM.matches?0:450);
+}
+
+/* ---------- shared UI pieces ---------- */
+const STEPS=[[1,'Hồ sơ'],[2,'Dành cho bạn'],[3,'Vai đội cần'],[4,'Đồng đội'],[5,'Lời mời'],[6,'Người nhận'],[7,'Đội đủ vai'],[8,'Sau cuộc thi'],[9,'BTC đăng tin'],[10,'BTC tuyển đội']];
+const whoOf=n=>n===6?{t:`${receiver().short} · người được mời`,ini:receiver().ini,col:receiver().col}:n>=9?{t:'Ban tổ chức cuộc thi',ini:'BTC',col:'#E6E6E6'}:{t:`${ME.short} · sinh viên`,ini:ME.ini,col:ME.col};
+function paintBar(){
+ document.getElementById('steps').innerHTML=STEPS.map(([n,l])=>`${n===9?'<span class="sep" aria-hidden="true"></span>':''}<button type="button" data-go="${n}" ${S.step===n?'aria-current="step"':''}><i>${n}</i>${esc(l)}</button>`).join('');
+ document.getElementById('who').textContent='Góc nhìn: '+whoOf(S.step).t;
+ document.getElementById('aim').innerHTML=ai?'AI: <b>Claude thật</b>, gọi khi bấm':'AI: kết quả chạy sẵn';
+ document.querySelector('.steps [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+const logo=`<span class="logo" aria-label="hustly space"><svg width="38" height="32" viewBox="0 0 38 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 29 36 9"/><path d="M3 29 31 4"/><path d="M3 29 23 2"/><path d="M3 29 14 3"/><path d="M36 9C34 5 29 2 23 2 17 2 9 5 3 29"/></svg><span class="wm"><span>hustly</span><span>space</span></span></span>`;
+function header(active){const w=whoOf(S.step);return `<header class="hx">${logo}<nav class="nav" aria-label="hustly"><span class="${active==='home'?'on':''}">Home</span><span>Projects</span><span class="${active==='act'?'on':''}">Your Activities</span></nav><div class="hx-r"><span class="hb post">${I('trophy',15)}Post a competition</span><span class="hb create">${I('folder',15)}Create Project</span><span class="hcirc">${I('bell',15)}</span><span class="hcirc">EN</span><span class="avatar" style="background:${w.col}" aria-label="Tài khoản">${esc(w.ini)}</span></div></header>`}
+const poolNav=()=>`<div class="pnav"><span class="back" aria-hidden="true">${I('left',18)}</span><span class="on">Teams</span><span>Rounds &amp; submit</span><span>Announcements</span><span>Discussion</span><span class="faint">Coming soon</span></div>`;
+const nextBar=(back,fwd,label)=>`<div class="next">${back?`<button type="button" class="btn ol" data-go="${back}">${I('left')} ${esc(STEPS[back-1][1])}</button>`:'<span></span>'}${fwd?`<button type="button" class="btn" data-go="${fwd}">${esc(label||STEPS[fwd-1][1])} ${I('arrow')}</button>`:''}</div>`;
+const poster=c=>`<div class="poster" style="--h:${c.h}" aria-hidden="true"><small>${esc(c.p[1])}</small>${esc(c.p[0])}</div>`;
+const typeChip=c=>c.fix?`<span class="chip fix" title="Nhãn gạch ngang là nhãn đang hiển thị; nhãn sau là đề xuất sau khi đọc mô tả"><s>${esc(TYPES[c.type])}</s>${I('arrow',12)}<b>${esc(c.fix)}</b></span>`:`<span class="chip">${esc(TYPES[c.type])}</span>`;
+const tagsLine=ts=>ts.map(t=>`<span class="skill">${esc(t)}</span>`).join('');
+function strengthCard(withComp,animate){
+ const d=doneSet(withComp),s=strength(d),from=animate&&S.strengthFrom!=null?S.strengthFrom:s.pct;
+ const base=new Set(['university','about','skills','cv']);
+ return `<section class="card rail-card strength" aria-label="Your profile strength"><h2>Your profile strength</h2>
+ <div class="row sb"><b class="big" id="sp" data-to="${s.pct}">${from}%</b><span class="mute small">${s.n} of 12 complete</span></div>
+ <div class="segs" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i class="${i===0?'on':i<s.n?'new':''}"></i>`).join('')}</div>
+ <p class="small mute" style="margin-bottom:4px">Make your profile stronger</p>
+ <ul class="todo">${TODO.map(([k,l])=>`<li class="${d.has(k)?'done':''}"><span class="bx">${d.has(k)?I('check',11):''}</span><span>${esc(l)}</span>${d.has(k)&&(base.has(k)||k==='competition')?`<span class="by">${k==='competition'?'Role Match':'Claude điền'}</span>`:''}</li>`).join('')}</ul></section>`;
+}
+
+/* ---------- screens ---------- */
+const V={};
+V[1]=()=>{
+ const p=S.prof,busy=B.has('profile');
+ return `<div class="surface home">${header('home')}<div class="wrap">
+ <div class="pg-head"><p class="eyebrow">Hồ sơ trong 30 giây</p><h1 class="t" tabindex="-1">Dán CV, hồ sơ tự điền</h1>
+ <p class="lead">Hôm nay hồ sơ có 11 ô điền tay và ô CV không ai đọc. Ở đây Claude đọc đoạn bạn dán, điền đúng các trường hustly đang có, và giữ lại câu làm bằng chứng cho từng kỹ năng.</p></div>
+ <div class="g-prof">
+  <div class="stack">
+   <section class="card pad">
+    <label class="lbl" for="paste">CV, đoạn LinkedIn hoặc vài dòng về bạn</label>
+    <textarea id="paste" rows="8" spellcheck="false">${esc(S.text)}</textarea>
+    <div class="row mt12"><button type="button" class="btn" data-act="parse" ${busy?'disabled':''}>${busy?'Claude đang đọc…':'Điền hồ sơ từ đoạn này'}</button><button type="button" class="btn ol" data-act="sample">Dùng lại đoạn mẫu</button></div>
+    <p class="hint">Sửa đoạn mẫu thoải mái. Kỹ năng nào không có câu trích khớp nguyên văn sẽ bị bỏ. Nguyễn Minh Anh là người dùng hư cấu.</p>
+   </section>
+   ${p?profileResult():''}
+  </div>
+  <aside class="stack">${strengthCard(false,true)}
+   <section class="card rail-card"><h2>Vì sao không chỉ chọn tag</h2><p class="fact">Trong mọi pool ghép đội trên hustly, <b>${nf(F.lfSoft)}/${nf(F.lf)}</b> lượt "Looking for" là kỹ năng chung như Teamwork, Leadership, Communication. Tag tự khai không cho biết ai làm được tài chính hay sản phẩm.</p><p class="note">Census công khai ngày ${F.snap}.</p></section>
+  </aside>
+ </div></div></div>`;
+};
+function profileResult(){
+ const p=S.prof,by=S.profBy,skills=p.skills;
+ const rs=[p.main_role,p.secondary_role].filter(Boolean);
+ return `<section class="card result" aria-labelledby="res-h">
+  <div class="result-head"><h2 id="res-h" tabindex="-1">Hồ sơ đã điền</h2>${aiTag(by,by==='live'&&p.dropped?`đã bỏ ${p.dropped} mục không có trích dẫn khớp`:'')}</div>
+  <div class="result-grid">
+   <div>
+    <p class="sec-label" style="margin-bottom:10px">About</p>
+    ${fld('university','University',p.university)}
+    ${fld('domain','Domain / Major',p.domain)}
+    ${fld('specialization','Specialization',p.specialization)}
+    <div class="fld"><label class="lbl" for="f-about">About me <em>${p.about?'Claude viết từ đoạn bạn dán':''}</em></label><textarea id="f-about" data-field="about" rows="3" style="min-height:84px;font-size:14px">${esc(p.about)}</textarea></div>
+    ${fld('availability','Thời gian rảnh',p.availability)}
+   </div>
+   <div>
+    <p class="sec-label">Expertise · Skillsets ${skills.length} of 5</p>
+    ${skills.length?`<ul class="evl">${skills.map(s=>`<li><div class="tg"><b>${esc(s.tag)}</b><span>${esc(rolesOfTag(s.tag).map(roleN).join(' · '))}</span></div>${quote(s.quote)}<button type="button" class="iconbtn" data-act="rmskill" data-tag="${esc(s.tag)}" aria-label="Bỏ kỹ năng ${esc(s.tag)}">${I('x')}</button></li>`).join('')}</ul>`:'<p class="mute small mt8">Chưa thấy kỹ năng nào có bằng chứng. Thử viết bạn đã làm phần việc gì trong một dự án hay cuộc thi.</p>'}
+    ${p.soft.length?`<div class="mt12"><p class="xs mute" style="margin-bottom:6px">Kỹ năng chung, khó kiểm chứng, không dùng để ghép đội</p><div class="chips">${p.soft.map(s=>`<span class="chip soft" title="${esc(s.quote)}">${esc(s.tag)}</span>`).join('')}</div></div>`:''}
+    <div class="mt16"><p class="sec-label" style="margin-bottom:8px">Vai trong đội</p><div class="roles">${rs.map((r,i)=>`<div class="role-pill"><small>${i?'Vai phụ':'Vai chính'}</small>${esc(roleN(r))}</div>`).join('')||'<span class="mute small">Chưa đủ bằng chứng</span>'}</div></div>
+    <div class="mt16"><p class="sec-label" style="margin-bottom:8px">Looking for · ${p.looking_for.length} of 3</p><div class="chips">${p.looking_for.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'<span class="mute small">Chưa có</span>'}</div><p class="xs mute mt8">Vai bạn chưa có. Khi bạn mở một cuộc thi, Role Match thay bằng đúng vai thể lệ cần.</p></div>
+   </div>
+  </div>
+  <div class="result-foot">
+   <label class="switch"><input type="checkbox" data-act="open" ${S.open?'checked':''}><span><b>Sẵn sàng được mời vào đội</b><span>Đội ở bất kỳ cuộc thi nào đang thiếu đúng vai của bạn có thể gửi lời mời, kể cả cuộc thi bạn chưa mở. Tắt lúc nào cũng được.</span></span></label>
+   <button type="button" class="btn" data-go="2">Lưu hồ sơ ${I('arrow')}</button>
+  </div>
+ </section>`;
+}
+const fld=(k,l,v)=>`<div class="fld"><label class="lbl" for="f-${k}">${esc(l)} ${v?'<em>Claude điền</em>':''}</label><input type="text" id="f-${k}" data-field="${k}" value="${esc(v)}" placeholder="Chưa có trong đoạn bạn dán"></div>`;
+
+function rankComps(){
+ const mine=myTags();
+ return COMPS.map(c=>{
+  const elig=c.elig.includes('UniversityStudent');
+  const needs=c.id==='mit'?needsMit():c.needs||[];
+  const cov=needs.filter(n=>covers(mine,n)),miss=needs.filter(n=>!covers(mine,n));
+  const score=elig?(c.max>1?30:10)+25*cov.length+(c.interest?15:0):-1;
+  return {c,elig,cov,miss,score};
+ }).sort((a,b)=>b.score-a.score||b.c.views-a.c.views);
+}
+function reasonLine(x){
+ const {c,cov,miss}=x;
+ if(c.solo)return `Thi cá nhân, không cần ghép đội. ${esc(c.solo)}`;
+ if(!cov.length)return `Đội cần ${esc(miss.map(n=>roleN(n.role)).join(', '))}; chưa trùng vai của bạn.`;
+ let s=`Bạn lấp được <b>${esc(cov.map(n=>roleN(n.role)).join(', '))}</b>.`;
+ if(miss.length)s+=` Còn thiếu ${esc(miss.map(n=>roleN(n.role)).join(', '))}, Role Match tìm được người.`;
+ if(c.id==='mit')s+=` <span class="warn">Lưu ý: thể lệ ghi "graduate student-led".</span>`;
+ return s;
+}
+V[2]=()=>{
+ const R=rankComps(),ok=R.filter(x=>x.elig),no=R.filter(x=>!x.elig),p=prof();
+ const card=x=>{const c=x.c;return `<article class="ccard ${c.id==='mit'?'top':''}">${poster(c)}<div class="cbody">
+  <div class="ctitle-row"><h3 class="ctitle">${esc(c.t)}</h3><span class="badge-open">Open</span></div>
+  <p class="host">${esc(c.org)}</p>
+  <div class="meta">${dlPill(c.dl)}<span>${I('globe',14)}Others</span><span>${I('cal',14)}${esc(c.d)}</span>${c.pool?`<span title="người trong team matching">${I('users',14)}${c.pool}</span>`:''}</div>
+  <div class="chips">${typeChip(c)}<span class="chip">${esc(c.cats[0])}</span><span class="chip t">Team ${c.min}-${c.max}</span>${c.elig.slice(0,2).map(e=>`<span class="chip t">${esc(ELIG[e])}</span>`).join('')}${c.elig.length>2?`<span class="chip t">+${c.elig.length-2}</span>`:''}</div>
+  <div class="rm"><p><span class="rm-k">Role Match</span>${reasonLine(x)}</p>${c.id==='mit'?`<div><button type="button" class="btn sm" data-go="3">Xem đội cần vai gì ${I('arrow')}</button></div>`:''}</div>
+ </div></article>`};
+ const tr=c=>`<div class="tr"><span class="th" style="--h:${c.h}">${esc(c.p[0])}</span><div><b>${esc(c.t)}</b><span>${nf(c.views)} lượt xem · ${c.pool} in team matching${c.solo?' · <em>thi cá nhân</em>':''}</span></div></div>`;
+ return `<div class="surface home">${header('home')}<div class="wrap">
+ <div class="pg-head"><p class="eyebrow">Dành cho bạn</p><h1 class="t" tabindex="-1">Cuộc thi đang mở, xếp theo vai của bạn</h1>
+ <p class="lead">12 cuộc thi thật đang nhận đăng ký trên hustly (không tính 2 tin test). Xếp theo điều kiện tham gia và số vai bạn lấp được. Thứ tự tính bằng quy tắc; phần đọc mô tả do Claude làm.</p></div>
+ <div class="g-home">
+  <aside class="card side" aria-label="Bộ lọc Role Match"><h2>Filters</h2>
+   <div class="grp"><p>Vai của bạn</p><div class="chips">${[p.main_role,p.secondary_role].filter(Boolean).map(r=>`<span class="chip">${esc(roleN(r))}</span>`).join('')}</div></div>
+   <div class="grp"><p>Open to</p><span class="chip t">University Student</span></div>
+   <div class="grp"><p>Status</p><span class="chip t">Open</span></div>
+   <div class="grp"><p>Nhãn loại</p><p class="xs mute" style="text-transform:none;letter-spacing:0;font-weight:400">${typeChip({type:'Hackathon',fix:'Thiết kế & Nghệ thuật'})}</p><p class="xs mute mt8" style="text-transform:none;letter-spacing:0;font-weight:400">Gạch ngang: nhãn đang hiển thị (${F.snap}). Sau mũi tên: loại đề xuất sau khi đọc mô tả. Census thấy ${F.creativeMis}/${F.creative} cuộc thi sáng tạo đang mang nhãn Hackathon hoặc Research / Paper.</p></div>
+  </aside>
+  <div class="list">
+   <p class="mute small">Showing ${ok.length} competitions you can join · ${F.snap}</p>
+   ${ok.map(card).join('')}
+   <details class="card inel"><summary>${no.length} cuộc thi bạn chưa đủ điều kiện<span class="chev">${I('chev')}</span></summary><ul>${no.map(x=>`<li><b>${esc(x.c.t)}</b>${dlPill(x.c.dl)}<span class="why">Chỉ dành cho ${esc(x.c.elig.map(e=>ELIG[e]).join(', '))}. Mô tả: "${esc(x.c.why)}".${x.c.eligFix?` ${esc(x.c.eligFix)}`:''}</span></li>`).join('')}</ul></details>
+  </div>
+  <aside class="rail">${strengthCard(false,false)}
+   <section class="card rail-card"><h2>Trending Now</h2>${['mit','diamond','dc','blue'].map(id=>tr(comp(id))).join('')}<p class="note">Nhiều lượt xem, gần như không ai vào pool. Số liệu công khai ${F.snap}.</p></section>
+  </aside>
+ </div></div></div>`;
+};
+
+function countdownHTML(){return `<div class="cd" id="cd" aria-label="Thời gian còn lại">${['days','hrs','min','sec'].map(u=>`<div><b data-u="${u}">00</b><span>${u}</span></div>`).join('')}</div>`}
+function tickCountdown(){const el=document.getElementById('cd');if(!el)return;let ms=Math.max(0,new Date(comp('mit').dl)-Date.now());const v={days:Math.floor(ms/864e5),hrs:Math.floor(ms/36e5)%24,min:Math.floor(ms/6e4)%60,sec:Math.floor(ms/1e3)%60};for(const b of el.querySelectorAll('b'))b.textContent=String(v[b.dataset.u]).padStart(2,'0')}
+setInterval(tickCountdown,1000);
+const anonCard=()=>`<article class="tcard anon"><div class="band"><span class="im">?</span><div class="tl"><span class="pc">Not registered</span></div></div><div class="bd"><h3 class="p-h3">Đội hiện có trong pool</h3><p class="small p-dimt">Ẩn tên trong prototype · 1 người · 4 ghế trống</p><div class="lk">${I('search',12)}Looking for ${tagsLine(['Data Analysis','Coding','Execution'])}</div></div></article>`;
+function ourTeamCard(registered){
+ const ps=selPeople(),miss=missing(),lf=[...new Set(miss.map(n=>n.tags[0]))].slice(0,3),filled=S.accepted||registered;
+ const members=filled?1+ps.length:1;
+ return `<article class="tcard sel"><div class="band"><span class="im" style="background:${ME.col}">${ME.ini}</span><div class="tl">${registered?'<span class="pc good">Registered</span>':'<span class="pc">Not registered</span>'}</div></div><div class="bd"><h3 class="p-h3">Đội của ${esc(ME.short)}</h3><p class="small p-dimt">${esc(ME.school)} · Role Match · ${members}/${comp('mit').min}–${comp('mit').max} người</p>
+ <div class="lk">Vai đã có ${tagsLine((filled?needsMit():needsMit().filter(n=>covers(myTags(),n))).map(n=>roleN(n.role)))}</div>
+ ${filled?'':`<div class="lk">${I('search',12)}Looking for ${tagsLine(lf)}</div>`}</div>
+ <div class="ft"><span class="open-n">${filled?'Đủ vai':`${miss.length} vai còn thiếu`}</span><span class="small p-faint">${filled?'Đã đóng nhận thành viên':S.sent?'Đã gửi lời mời riêng':'Hiện trong pool khi gửi'}</span></div></article>`;
+}
+V[3]=()=>{
+ const R=rulesFor('mit'),by=B.has('rules:mit')?'busy':rulesBy('mit'),mine=myTags(),miss=missing(),cand=suggest();
+ const pool=new Set([...cand.main,...cand.alt].map(x=>x.p.id)).size;
+ const covered=R.needs.filter(n=>covers(mine,n));
+ const flag=R.flags.find(f=>f.field==='eligibility');
+ return `<div class="surface pool">${poolNav()}<div class="wrap pw">
+ <p class="p-eyebrow"><i></i>Team matching · open</p>
+ <h1 class="p-h1" tabindex="-1">MIT $50K Vietnam Entrepreneurship Competition</h1>
+ <div class="ptop">
+  <section class="pcard"><p class="p-lbl">Team matching</p><h2 class="p-h2 mt12">Team up &amp; apply</h2><p class="small p-dimt">Registration closes · 31/12/2026 23:59</p>${countdownHTML()}
+   <div class="row"><button type="button" class="btn pill sm" data-go="4"><span class="lead-ic">${I('users',14)}</span>Team match ${I('arrow',14)}</button><button type="button" class="btn pill sm ol" data-act="applySolo"><span class="lead-ic">${I('check',14)}</span>Apply to contest ${I('arrow',14)}</button></div></section>
+  <section class="pcard"><p class="p-lbl">My team</p><div class="empty"><h3>You’re not in the pool yet</h3><p>Hồ sơ Role Match của bạn đã có: ${esc(covered.map(n=>roleN(n.role)).join(', ')||'chưa có vai trùng')}. Bấm Ghép đội để tìm người lấp phần còn lại.</p></div></section>
+  <section class="pcard"><p class="p-lbl">Ai có thể vào đội</p><div class="vs"><div><b>${F.mitPool}</b><span>người trong pool sau ${nf(F.mitViews)} lượt xem (thật, ${F.snap})</span></div><div class="hi"><b>${pool}</b><span>người hợp vai đang bật Sẵn sàng được mời, trên toàn hustly (dữ liệu mẫu)</span></div></div><p class="xs p-faint mt12">Pool chỉ gồm người đã mở đúng trang này và điền form. Role Match tìm cả người chưa từng mở.</p></section>
+ </div>
+ <section class="pcard needs" aria-labelledby="needs-h">
+  <div class="needs-head"><div><h2 id="needs-h" class="p-h3" style="font-size:20px">Đội cần vai gì</h2><p class="small p-dimt mt8">Claude đọc mô tả và 3 vòng thi, mỗi vai kèm câu thể lệ làm bằng chứng.</p></div>${aiTag(by)}</div>
+  <ul>${R.needs.map(n=>{const c=covers(mine,n),hit=prof().skills.filter(s=>n.tags.includes(s.tag)).map(s=>s.tag);return `<li class="need"><div class="nr"><b>${esc(roleN(n.role))}</b><span>${esc(n.tags.join(' · '))}${n.priority==='nên có'?' · nên có':''}</span></div><div>${quote(n.quote,srcOf(n.quote,RULES_TEXT.mit))}</div><div class="ns">${c?`<span class="pc good">${I('check',12)}Bạn · ${esc(hit.join(', '))}</span>`:'<span class="pc warn">Còn thiếu</span>'}</div></li>`}).join('')}</ul>
+  ${flag?`<div class="flag">${I('alert')}<div><p><b>Nên hỏi BTC trước khi nộp.</b> ${esc(flag.text)}</p>${quote(flag.quote,srcOf(flag.quote,RULES_TEXT.mit))}</div></div>`:''}
+  <div class="needs-foot"><p class="small">Bạn lấp ${covered.length}/${R.needs.length} vai. ${miss.length?`Còn thiếu <b>${esc(miss.map(n=>roleN(n.role)).join(', '))}</b>.`:'Đủ vai.'}</p><button type="button" class="btn" data-go="4" ${miss.length?'':'disabled'}>Ghép đội cho tôi ${I('arrow')}</button></div>
+ </section>
+ <div class="plist-h"><div><h2 class="p-h2">All teams in the pool</h2><p class="small p-faint">1 of 1 teams</p></div><div class="seg" aria-hidden="true"><span class="on">All</span><span>Registered</span><span>Not registered</span></div></div>
+ <div class="tgrid">${anonCard()}</div>
+ ${nextBar(2,4,'Ghép đội cho tôi')}
+ </div></div>`;
+};
+
+function personCard(x,picked){
+ const p=x.p,hits=new Set(x.ev.map(s=>s.tag));
+ return `<article class="tcard ${picked?'sel':''}"><div class="band"><span class="im" style="background:${p.col}">${esc(p.ini)}</span><div class="tl"><span class="pc good">${x.fit}% hợp vai</span><span class="pc">Chưa mở cuộc thi này</span></div></div>
+ <div class="bd"><div><h3 class="p-h3">${esc(p.name)}</h3><p class="small p-dimt">${esc(p.school)} · ${esc(p.level)}</p></div>
+  <div class="chips">${x.cover.map(n=>`<span class="pc info">Bù vai ${esc(roleN(n.role))}</span>`).join('')}</div>
+  <div class="lk">Skillsets ${p.skills.map(s=>`<span class="skill ${hits.has(s.tag)?'hit':''}">${esc(s.tag)}</span>`).join('')}</div>
+  ${x.ev.slice(0,2).map(s=>quote(s.quote,'Hồ sơ · '+s.tag)).join('')}
+  <p class="xs p-faint">Rảnh: ${esc(p.free)}</p>
+  <details class="why-fit"><summary>Vì sao ${x.fit}%</summary><ul>${x.parts.map(([l,v])=>`<li><span>${esc(l)}</span><b>+${v}</b></li>`).join('')}</ul><p class="mt8">Điểm tính bằng quy tắc, không do AI chấm.</p></details>
+ </div>
+ <div class="ft"><span class="xs p-faint">Sẵn sàng được mời</span><button type="button" class="pickbtn" data-act="pick" data-id="${p.id}" aria-pressed="${picked}">${picked?I('check',14)+'Đã chọn':'Chọn'}</button></div></article>`;
+}
+V[4]=()=>{
+ const s=suggest(),sel=ensureSel(),all=[...s.main,...s.alt],mine=myTags();
+ const byId=Object.fromEntries(all.map(x=>[x.p.id,x]));
+ const slots=needsMit().map(n=>{const who=coverOwner(n);return `<div class="${who?'ok':'miss'}"><b>${esc(roleN(n.role))}</b><span>${who?esc(who)+(covers(mine,n)?' (bạn)':''):'Chưa có ai'}</span></div>`}).join('');
+ const left=needsMit().filter(n=>!coverOwner(n));
+ const teamsForMe=TEAMS.map(t=>({t,hit:t.needs.filter(n=>covers(mine,n))})).filter(x=>x.hit.length);
+ return `<div class="surface pool">${poolNav()}<div class="wrap pw">
+ <p class="p-eyebrow"><i></i>Role Match · MIT $50K Vietnam</p>
+ <h1 class="p-h1" tabindex="-1" style="text-transform:none">Gợi ý đồng đội</h1>
+ <p class="small p-dimt mt8" style="max-width:72ch">Đội nhỏ nhất đủ vai: bạn và ${s.main.length} người. Tìm trong mọi người đang bật Sẵn sàng được mời, kể cả người chưa từng mở cuộc thi này. Người và đội ở đây là hư cấu.</p>
+ <div class="cover" aria-label="Vai đã có người">${slots}</div>
+ <div class="tabs" role="tablist"><button type="button" role="tab" data-act="tab" data-tab="people" aria-selected="${S.tab==='people'}">Người lấp vai còn thiếu</button><button type="button" role="tab" data-act="tab" data-tab="teams" aria-selected="${S.tab==='teams'}">Đội đang thiếu vai của bạn (${teamsForMe.length})</button></div>
+ ${S.tab==='people'?`
+  <p class="p-lbl" style="margin-bottom:12px">Đề xuất · ${s.main.length} người lấp đủ ${s.all.length} vai còn thiếu</p>
+  <div class="tgrid">${s.main.map(x=>personCard(x,sel.includes(x.p.id))).join('')}</div>
+  <p class="p-lbl" style="margin:28px 0 12px">Phương án khác</p>
+  <div class="tgrid">${s.alt.map(x=>personCard(x,sel.includes(x.p.id))).join('')}</div>
+  <div class="next"><span class="small p-dimt">${left.length?`Còn thiếu ${esc(left.map(n=>roleN(n.role)).join(', '))}.`:'Đã đủ vai.'} Đã chọn ${sel.length} người · đội ${sel.length+1}/${comp('mit').max}.</span><button type="button" class="btn" data-go="5" ${sel.length?'':'disabled'}>Soạn lời mời cho ${sel.length} người ${I('arrow')}</button></div>`
+ :`<div class="tgrid">${teamsForMe.map(({t,hit})=>`<article class="tcard"><div class="band"><span class="im" style="background:${t.col}">${esc(t.name.split(' ').pop()[0])}</span><div class="tl"><span class="pc">Not registered</span></div></div><div class="bd"><h3 class="p-h3">${esc(t.name)}</h3><p class="small p-dimt">${esc(comp(t.comp).t)} · ${t.size}/${t.max} người · ${esc(t.school)}</p><div class="lk">Skillsets ${tagsLine(t.skills)}</div><div class="lk">${I('search',12)}Looking for ${t.needs.map(n=>`<span class="skill ${covers(mine,n)?'hit':''}">${esc(n.tags[0])}</span>`).join('')}</div>${hit.map(n=>quote(n.quote,'Thể lệ · '+t.src)).join('')}<p class="xs p-faint">Bạn có: ${esc(hit.map(n=>n.tags.filter(t=>mine.has(t)).join(', ')).join(', '))}</p></div><div class="ft"><span class="open-n">${t.max-t.size} open</span><button type="button" class="pickbtn" data-act="ask" data-name="${esc(t.name)}">Xin vào đội</button></div></article>`).join('')}</div>
+  <p class="note">Ghép hai chiều: đội ở cuộc thi khác đang thiếu đúng vai của bạn cũng thấy bạn, vì bạn bật Sẵn sàng được mời.</p>`}
+ </div></div>`;
+};
+
+V[5]=()=>{
+ const ps=selPeople();
+ return `<div class="surface pool">${poolNav()}<div class="wrap pw">
+ <p class="p-eyebrow"><i></i>Role Match · MIT $50K Vietnam</p>
+ <h1 class="p-h1" tabindex="-1" style="text-transform:none">Lời mời riêng cho từng người</h1>
+ <p class="small p-dimt mt8" style="max-width:72ch">Mỗi lời mời nói rõ vì sao chọn người đó và họ sẽ lo phần nào, dựa trên câu trong hồ sơ của họ và câu trong thể lệ. Sửa thoải mái trước khi gửi.</p>
+ <div class="g-inv">
+  <div class="stack">${ps.map(p=>{const busy=B.has('inv:'+p.id),by=busy?'busy':S.draftBy[p.id]==='edited'?'':S.draftBy[p.id];const cov=score(p,missing()).cover;return `<section class="pcard inv"><div class="inv-h"><span class="av" style="background:${p.col}">${esc(p.ini)}</span><div><b>${esc(p.name)}</b><div class="xs p-faint">Lấp vai ${esc(cov.map(n=>roleN(n.role)).join(', ')||'hỗ trợ')} · chưa mở cuộc thi này</div></div><span style="margin-left:auto">${by?aiTag(by):'<span class="xs p-faint">Bạn đã sửa</span>'}</span></div>
+   <label class="sr" for="d-${p.id}">Lời mời gửi ${esc(p.name)}</label><textarea id="d-${p.id}" data-draft="${p.id}" rows="6" ${S.sent?'disabled':busy?'readonly':''}>${esc(S.drafts[p.id]||'')}</textarea>
+   ${ai&&!S.sent?`<div class="row mt8"><button type="button" class="linkbtn" data-act="redraft" data-id="${p.id}" ${busy?'disabled':''}>Viết lại bằng Claude</button></div>`:''}</section>`}).join('')}</div>
+  <aside class="stack">
+   <section class="pcard" style="padding:18px"><p class="p-lbl">Bài đội trong pool</p><p class="xs p-faint mt8" style="margin-bottom:12px">Tự tạo từ vai còn thiếu. Người xem trang cuộc thi sau này thấy ngay đội đang cần ai.</p>${ourTeamCard(false)}</section>
+   ${S.sent?`<div class="ok-box">Đã gửi ${ps.length} lời mời. Pool của MIT $50K Vietnam: 1 → 2 đội.</div><button type="button" class="btn" data-go="6">Xem phía người được mời ${I('arrow')}</button>`
+   :`<button type="button" class="btn" data-act="send" ${ps.some(p=>B.has('inv:'+p.id)||!S.drafts[p.id])?'disabled':''}>${I('send')}Gửi ${ps.length} lời mời và đưa đội vào pool</button><p class="xs p-faint">Giới hạn 10 lời mời mỗi ngày để tránh spam. Người nhận có thể báo cáo lời mời.</p>`}
+  </aside>
+ </div>
+ ${nextBar(4,S.sent?6:0)}
+ </div></div>`;
+};
+
+V[6]=()=>{
+ const p=receiver(),c=comp('mit'),cov=score(p,missing()).cover,busy=B.has('why:'+p.id),R=S.why[p.id]||[],by=busy&&!R.length?'busy':S.whyBy[p.id]||'prerun';
+ const SRC={rules:'Thể lệ MIT $50K Vietnam',profile:'Hồ sơ của bạn',sender:'Hồ sơ Minh Anh'};
+ const others=selPeople().filter(o=>o!==p);
+ const msg=S.drafts[p.id]||(sampleCtx()&&PRE.invites[p.id])||'';
+ return `<div class="surface app">${header('act')}<div class="wrap">
+ <div class="pg-head"><p class="eyebrow">Your Activities · lời mời vào đội</p><h1 class="t" tabindex="-1">${esc(ME.short)} mời bạn vào đội thi MIT $50K Vietnam</h1>
+ <p class="lead">Màn hình của ${esc(p.name)}. ${esc(p.short)} chưa từng mở trang cuộc thi này. Lời mời tới vì ${esc(p.short)} bật Sẵn sàng được mời và hồ sơ có đúng vai đội đang thiếu.</p></div>
+ <div class="g-inb">
+  <div class="stack">
+   <section class="card pad"><div class="inv-h"><span class="av" style="background:${ME.col}">${ME.ini}</span><div><b>${esc(ME.name)}</b><div class="xs mute">${esc(ME.school)} · trưởng nhóm · Pitch &amp; kinh doanh</div></div></div>
+    <p class="msg">${esc(msg||'Lời mời chưa được soạn. Quay lại bước 5 để soạn.')}</p></section>
+   <section class="card pad" aria-labelledby="why-h"><div class="row sb"><h2 id="why-h">Vì sao bạn được gợi ý</h2>${aiTag(by)}</div>
+    <ol class="reasons">${R.map(r=>`<li><p>${esc(r.text)}</p>${quote(r.quote,SRC[r.source])}</li>`).join('')}</ol>
+    <p class="note">Bạn lấp vai: ${esc(cov.map(n=>roleN(n.role)).join(', '))}. Điểm hợp vai ${score(p,missing()).fit}% tính bằng quy tắc, không do AI chấm.</p></section>
+  </div>
+  <aside class="stack">
+   <section class="card pad"><p class="xs mute" style="margin-bottom:8px">Cuộc thi bạn chưa mở</p><h2 style="font-size:17px;font-weight:800;line-height:1.3">${esc(c.t)}</h2><p class="small mute mt8">Hosted by <b style="color:var(--fg)">${esc(c.org)}</b></p>
+    <div class="row mt12" style="flex-wrap:nowrap"><div class="dtile"><span>Dec</span><b>31</b><i>2026</i></div><div><b class="small">Hạn đăng ký 31/12/2026</b><p class="xs mute">Đội ${c.min}–${c.max} người · Pitch / Startup</p></div></div>
+    <div class="regbox"><div class="h">Đội hiện có</div><div class="b"><div class="mem"><span class="av" style="background:${ME.col};width:32px;height:32px;font-size:12px">${ME.ini}</span><div><b>${esc(ME.name)}</b><span>Pitch &amp; kinh doanh</span></div></div>${others.map(o=>`<div class="mem"><span class="av" style="background:${o.col};width:32px;height:32px;font-size:12px">${esc(o.ini)}</span><div><b>${esc(o.name)}</b><span>Đã được mời · ${esc(score(o,missing()).cover.map(n=>roleN(n.role)).join(', '))}</span></div></div>`).join('')}</div></div>
+   </section>
+   ${S.accepted?`<div class="ok-box" style="color:var(--g-fg)">Bạn đã vào đội.${others.length?` ${esc(others.map(o=>o.short).join(', '))} cũng vừa nhận lời (giả lập).`:''}</div><button type="button" class="btn" data-go="7">Vào trang đội ${I('arrow')}</button>`
+   :`<button type="button" class="btn" data-act="accept">Nhận lời</button><div class="row"><button type="button" class="btn ol" data-act="later" style="flex:1">Để sau</button><button type="button" class="btn ol" data-act="reply" style="flex:1">Nhắn lại</button></div>`}
+  </aside>
+ </div>
+ ${nextBar(5,S.accepted?7:0)}
+ </div></div>`;
+};
+
+V[7]=()=>{
+ const R=rulesFor('mit'),ps=selPeople(),by=rulesBy('mit');
+ const mem=[{n:ME.name,ini:ME.ini,col:ME.col,r:needsMit().filter(n=>covers(myTags(),n)).map(n=>roleN(n.role))},...ps.map(p=>({n:p.name,ini:p.ini,col:p.col,r:score(p,missing()).cover.map(n=>roleN(n.role))}))];
+ const tasks=R.checklist.map((t,i)=>({...t,id:'k'+i,owner:roleOwner(t.role)}));
+ const done=tasks.filter(t=>S.tasks[t.id]).length,full=needsMit().every(n=>coverOwner(n));
+ return `<div class="surface pool">${poolNav()}<div class="wrap pw">
+ <p class="p-eyebrow"><i></i>Team matching · open</p>
+ <h1 class="p-h1" tabindex="-1">MIT $50K Vietnam Entrepreneurship Competition</h1>
+ <div class="g-team">
+  <section class="pcard" style="padding:0" aria-labelledby="ck-h">
+   <div class="needs-head"><div><h2 id="ck-h" class="p-h3" style="font-size:20px">Việc cần làm, đọc từ thể lệ</h2><p class="small p-dimt mt8">Mỗi việc có người lo theo vai và hạn lấy từ các vòng thi. Xong ${done}/${tasks.length}.</p></div>${aiTag(by)}</div>
+   <ul>${tasks.map(t=>`<li class="check ${S.tasks[t.id]?'done':''}"><input type="checkbox" id="${t.id}" data-act="task" data-id="${t.id}" ${S.tasks[t.id]?'checked':''}><label class="t" for="${t.id}">${esc(t.task)}</label><span class="due">${t.due?'Hạn '+fmtD(t.due):''}</span><span class="who">${esc(t.owner)}${t.role!=='all'?' · '+esc(roleN(t.role)):''}</span>${t.quote?`<div class="cq">${quote(t.quote,srcOf(t.quote,RULES_TEXT.mit))}</div>`:''}</li>`).join('')}</ul>
+  </section>
+  <aside class="stack">
+   <section class="pcard" style="padding:20px"><p class="p-lbl">My team</p><h2 class="p-h3 mt12" style="font-size:20px">Đội của ${esc(ME.short)}</h2><p class="small p-dimt">${mem.length} người · ${full?`đủ ${needsMit().length}/${needsMit().length} vai`:'còn thiếu vai'} · ${S.applied?'Registered':'Not registered'}</p>
+    <div class="mt12">${mem.map(m=>`<div class="mem"><span class="av" style="background:${m.col};width:36px;height:36px;font-size:12px">${esc(m.ini)}</span><div><b>${esc(m.n)}</b><span>${esc(m.r.join(', ')||'Thành viên')}</span></div></div>`).join('')}</div>
+    <div class="mt16">${S.applied?`<div class="ok-box">Đã đăng ký cả đội trên hustly. BTC nhận danh sách ${mem.length} người kèm vai.</div>`:`<button type="button" class="btn pill" data-act="apply" style="width:100%"><span class="lead-ic">${I('check',14)}</span>Apply to contest ${I('arrow',14)}</button><p class="xs p-faint mt8">Đăng ký ngay trên hustly thay vì form bên ngoài. ${F.external}/${F.real} cuộc thi hiện nhận đăng ký qua form ngoài nên hustly không thấy đội nào.</p>`}</div>
+   </section>
+  </aside>
+ </div>
+ <div class="plist-h"><div><h2 class="p-h2">All teams in the pool</h2><p class="small p-faint">2 of 2 teams · trước đó 1 of 1</p></div><div class="seg" aria-hidden="true"><span class="on">All</span><span>Registered</span><span>Not registered</span></div></div>
+ <div class="tgrid">${ourTeamCard(S.applied)}${anonCard()}</div>
+ ${nextBar(6,8,'Tua tới sau cuộc thi')}
+ </div></div>`;
+};
+
+V[8]=()=>{
+ const ps=selPeople(),team=[ME.short,...ps.map(p=>p.short)],main=roleN(prof().main_role)||'Pitch & kinh doanh';
+ return `<div class="surface app">${header('act')}<div class="wrap">
+ <div class="pg-head"><p class="eyebrow">Sau cuộc thi · tháng 4/2027 (giả lập)</p><h1 class="t" tabindex="-1">Mùa thi kết thúc, đội và hồ sơ ở lại</h1>
+ <p class="lead">Kết quả giả lập: đội nộp proposal đúng hạn, không vào top 5 chung kết. Hôm nay đội tan sau cuộc thi và hustly mất dấu. Ở đây, cuộc thi thành lịch sử có bằng chứng trên hồ sơ, và đội có thể đi tiếp.</p></div>
+ <div class="g-after">
+  <div class="stack">
+   <section class="card pad"><h2>Competitions</h2><p class="xs mute" style="margin:4px 0 8px">Competitions you've joined and hosted.</p>
+    <div class="hist"><div class="dtile"><span>Mar</span><b>31</b><i>2027</i></div><div style="flex:1"><b>MIT $50K Vietnam Entrepreneurship Competition</b><p class="small mute">Vai: ${esc(main)} · trưởng nhóm · cùng ${esc(team.slice(1).join(', '))}</p><div class="chips mt8"><span class="pc good">${I('check',12)}${ps.length} đồng đội xác nhận vai</span><span class="pc">Proposal nộp 31/12/2026</span></div></div></div>
+   </section>
+   <section class="card pad"><div class="row sb"><h2>Đội rút ra gì</h2><span class="xs mute">Tổng kết mẫu, giả lập</span></div>
+    <p class="small mt12"><b>Làm tốt.</b> Proposal nộp sớm 2 ngày; mô hình kinh doanh có số liệu từ 30 cuộc phỏng vấn chủ quán.</p>
+    <p class="small mt8"><b>Cần bù.</b> Phần tác động xã hội mỏng; mùa sau nên có người làm Research. Role Match sẽ thêm vai này vào Looking for của đội.</p>
+   </section>
+   <section class="card pad"><div class="row sb"><h2>Cuộc thi tiếp theo hợp cả đội</h2><span class="xs mute">Dữ liệu thật trên hustly</span></div>
+    ${PAST.map(x=>`<div class="nx"><b>${esc(x.t)}</b><span class="pc">Mùa 2026 đã kết thúc ${esc(x.end)}</span><span>${esc(x.org)} · Pitch / Startup · Team ${esc(x.team)} · University Student · ${nf(x.views)} lượt xem</span></div>`).join('')}
+    <p class="note">Cả 3 đều nhận đội 3 người là sinh viên. Đội được báo ngay khi mùa sau được đăng lên hustly.</p>
+   </section>
+  </div>
+  <aside class="stack">${strengthCard(true,false)}
+   <section class="card pad"><h2>Giữ đội cho mùa sau</h2><p class="small mute mt8">${esc(team.join(', '))} thành một đội thường trực. Lần sau Role Match coi cả đội là một hồ sơ và chỉ tìm vai còn thiếu.</p>
+    <div class="mt12">${S.kept?`<div class="ok-box">Đã giữ đội. Thông báo mùa mới sẽ gửi cho cả ${team.length} người.</div>`:`<button type="button" class="btn" data-act="keep" style="width:100%">Giữ đội</button>`}</div></section>
+  </aside>
+ </div>
+ ${nextBar(7,9,'Xem phía Ban tổ chức')}
+ </div></div>`;
+};
+
+function btcRows(k,res,fix){
+ const c=CUR[k],r=res;
+ const tl=t=>t==='NONE'?'':TYPES[t];
+ const rows=[];
+ const add=(id,label,cur,sug,q,differs,note)=>rows.push({id,label,cur,sug,q,differs,note});
+ if(!r){
+  add('type','Loại cuộc thi',TYPES[c.type]);add('cats','Danh mục',c.cats.join(', '));add('team','Số người mỗi đội',`${c.min}–${c.max}`);add('elig','Đối tượng',c.elig.map(e=>ELIG[e]).join(', '));add('dl','Hạn đăng ký',c.dl);add('needs','Vai đội cần','Chưa có trường này');add('tm','Team matching','Bật');add('reg','Cách đăng ký','Form bên ngoài');
+  return rows;
+ }
+ const sugType=r.type==='NONE'?(r.suggested_type?r.suggested_type+' (loại mới)':'Không loại nào phù hợp'):tl(r.type);
+ add('type','Loại cuộc thi',TYPES[c.type],sugType,r.type_quote,(r.type==='NONE'?'NONE':r.type)!==c.type);
+ add('cats','Danh mục',c.cats.join(', '),r.categories.join(', ')||'Không rõ','',r.categories.length&&r.categories.join()!==c.cats.join());
+ const team=r.team_min?`${r.team_min}–${r.team_max||r.team_min}`:'';
+ add('team','Số người mỗi đội',`${c.min}–${c.max}`,team||'Thể lệ không ghi',r.team_quote,!!team&&team!==`${c.min}–${c.max}`,team?'':'BTC cần ghi rõ trong thể lệ');
+ add('elig','Đối tượng',c.elig.map(e=>ELIG[e]).join(', '),r.eligibility.map(e=>ELIG[e]).join(', ')||'Không rõ',r.eligibility_quote,r.eligibility.length&&[...r.eligibility].sort().join()!==[...c.elig].sort().join());
+ const vn=r.deadline.vn_time||(r.deadline.date?`${r.deadline.time||'23:59'} ${fmtD(r.deadline.date)}`:'');
+ add('dl','Hạn đăng ký',c.dl,vn?vn+' giờ Việt Nam':'Không rõ',r.deadline.quote,!!vn&&vn!==c.dl);
+ add('needs','Vai đội cần',k==='art'?'Chưa có trường này':'Chưa có trường này',r.needs.length?r.needs.map(n=>roleN(n.role)).join(', '):'Thi cá nhân, không cần',r.needs[0]?.quote||'',true,r.needs.length?'Thành bảng "Đội cần vai gì" và Looking for mặc định':'');
+ const solo=(r.team_max||0)===1||r.flags.some(f=>f.field==='team_matching');
+ add('tm','Team matching','Bật',solo?'Tắt':'Bật',solo?(r.flags.find(f=>f.field==='team_matching')?.quote||r.team_quote):'',solo);
+ add('reg','Cách đăng ký','Form bên ngoài','Đăng ký trên hustly','',true,'Quy tắc của hustly, không phải AI: BTC nhận danh sách đội, Role Match ghép được đội.');
+ return rows;
+}
+V[9]=()=>{
+ const k=S.btc,res=S.btcRes[k],by=B.has('btc')?'busy':S.btcBy[k],fix=S.btcFix[k]||{},text=S.btcText[k]??RULES_TEXT[k];
+ const rows=btcRows(k,res,fix),fl=res?res.flags:[];
+ const nFix=Object.keys(fix).length,nDiff=rows.filter(r=>r.differs).length;
+ return `<div class="surface app">${header('')}<div class="wrap">
+ <div class="pg-head"><p class="eyebrow">Post a competition · tài khoản BTC</p><h1 class="t" tabindex="-1">Dán thể lệ, form tự điền và tự soát</h1>
+ <p class="lead">Form bên dưới điền đúng như tin đang hiển thị trên hustly hôm nay (${F.snap}). Claude đọc thể lệ, đề xuất từng trường kèm câu gốc, và chỉ ra chỗ sai trước khi tin được đăng. BTC duyệt từng thay đổi.</p></div>
+ <div class="g-post">
+  <section class="card pad stack" aria-label="Thể lệ">
+   <div class="segbtns" role="group" aria-label="Chọn thể lệ mẫu"><button type="button" data-act="btc" data-k="mit" aria-pressed="${k==='mit'}">MIT $50K · thi đội</button><button type="button" data-act="btc" data-k="art" aria-pressed="${k==='art'}">Đôi Cánh · thi cá nhân</button></div>
+   <label class="lbl" for="btc-text">Thể lệ (mô tả và các vòng thi, văn bản công khai)</label>
+   <textarea id="btc-text" rows="14" style="font-size:13.5px">${esc(text)}</textarea>
+   <button type="button" class="btn" data-act="readbtc" ${B.has('btc')?'disabled':''}>${B.has('btc')?'Claude đang đọc…':'Đọc thể lệ và soát form'}</button>
+  </section>
+  <div class="stack">
+   ${res?`<div class="row sb"><h2 id="btc-h" tabindex="-1" style="font-size:16px">${fl.length} chỗ cần sửa trước khi đăng</h2>${aiTag(by)}</div>
+   <div class="flags">${fl.map(f=>`<div class="fl ${fix['flag:'+f.field]?'done':''}">${I('alert')}<div><p>${esc(f.text)}</p>${f.quote?`<div class="mt8">${quote(f.quote,srcOf(f.quote,text))}</div>`:''}</div>${fix['flag:'+f.field]?`<span class="applied">${I('check',13)}Đã xử lý</span>`:`<button type="button" class="btn sm ol" data-act="fixflag" data-f="${esc(f.field)}">Sửa</button>`}</div>`).join('')||'<p class="small mute">Không thấy chỗ mâu thuẫn.</p>'}</div>`:`<div class="card pad"><p class="small mute">${B.has('btc')?'Claude đang đọc thể lệ…':'Bấm "Đọc thể lệ và soát form". Claude điền từng trường kèm câu gốc; hustly không đăng gì cho tới khi BTC duyệt.'}</p></div>`}
+   <section class="card" style="padding:0" aria-label="Form đăng cuộc thi">
+    <div class="fhead"><span>Trường</span><span>Đang nhập</span><span>Đề xuất từ thể lệ</span><span></span></div>
+    ${rows.map(r=>`<div class="frow"><span class="k">${esc(r.label)}</span><span class="cur ${fix[r.id]?'changed':''}">${esc(r.cur)}</span><div class="sug">${r.sug!==undefined?`<span>${esc(r.sug)}</span>${r.q?quote(r.q,srcOf(r.q,text)):''}${r.note?`<span class="xs mute">${esc(r.note)}</span>`:''}`:'<span class="mute">—</span>'}</div><div class="act">${r.sug!==undefined&&r.differs?(fix[r.id]?`<span class="applied">${I('check',13)}Đã dùng</span>`:`<button type="button" class="btn sm ol" data-act="fix" data-f="${r.id}">Dùng</button>`):''}</div></div>`).join('')}
+   </section>
+   <div class="row sb"><span class="small mute">${res?`Đã dùng ${nFix}/${nDiff} đề xuất.`:''}</span><button type="button" class="btn" data-act="publish" ${res?'':'disabled'}>Đăng cuộc thi</button></div>
+  </div>
+ </div>
+ ${nextBar(8,10,'Xem dashboard tuyển đội')}
+ </div></div>`;
+};
+
+V[10]=()=>{
+ const pushed=S.pushed;
+ const full=31+(pushed?4:0),reg=27+(pushed?4:0);
+ const FUN=[['Lượt xem trang',F.mitViews,true],['Bấm "Ghép đội cho tôi"',412],['Gửi lời mời',268],['Đội đủ vai',full],['Đăng ký trên hustly',reg]];
+ const SC=[['Tài chính',46],['Lập trình',31],['Sản phẩm',17],['Nghiên cứu',9],['Pitch & kinh doanh',6]];
+ return `<div class="surface app">${header('act')}<div class="wrap">
+ <div class="pg-head"><p class="eyebrow">Your Activities · Competitions You've Hosted</p><h1 class="t" tabindex="-1">Tuyển đội · MIT $50K Vietnam</h1>
+ <p class="lead">Hôm nay BTC chỉ thấy lượt xem, còn đội lập ở đâu thì không biết. Dashboard này cho BTC thấy người xem rơi ở bước nào, vai nào đang khan hiếm, và mời đúng người lấp vai đó.</p></div>
+ <div class="kpis">
+  <div class="card kpi"><b>${nf(F.mitViews)}</b><span>lượt xem trang</span><br><em class="real">Thật · ${F.snap}</em></div>
+  <div class="card kpi"><b>${F.mitPool}</b><span>người trong pool hôm nay</span><br><em class="real">Thật · ${F.snap}</em></div>
+  <div class="card kpi"><b>${full}</b><span>đội đủ vai sau Role Match</span><br><em>Giả lập</em></div>
+  <div class="card kpi"><b>${reg}</b><span>đội đăng ký trên hustly</span><br><em>Giả lập</em></div>
+ </div>
+ <div class="g-dash">
+  <section class="card pad"><div class="row sb"><h2>Từ lượt xem tới đội đăng ký</h2><span class="xs mute">Xanh lá: số thật · xanh dương: giả lập</span></div>
+   <ol class="fun">${FUN.map(([l,v,real])=>`<li><span>${esc(l)}</span><span class="bar" aria-hidden="true"><i class="${real?'real':''}" style="width:${Math.max(1,v/F.mitViews*100)}%"></i></span><b>${nf(v)}</b></li>`).join('')}</ol>
+   <p class="note">Mọi con số sau "Lượt xem trang" là giả lập để minh họa dashboard. Hôm nay MIT $50K nhận đăng ký qua form bên ngoài, nên hustly không đếm được bước nào sau lượt xem.</p>
+  </section>
+   <section class="card pad sc"><h2>Vai còn thiếu trong các đội đang lập</h2><ul>${SC.map(([n,v])=>`<li><div class="row sb"><span>${esc(n)}</span><span class="mute">${v}% đội thiếu</span></div><div class="bar" aria-hidden="true"><i style="width:${v}%"></i></div></li>`).join('')}</ul><p class="note">Giả lập.</p></section>
+ </div>
+ <div class="g-dash3">
+   <section class="card pad"><div class="row sb"><h2>Lấp vai khan hiếm</h2><span class="xs mute">Gợi ý của Role Match</span></div>
+    <p class="small mt8"><b>23 người</b> có tag Financial Planning hoặc Business Modeling kèm bằng chứng, đang bật Sẵn sàng được mời, và chưa từng mở cuộc thi của bạn.</p>
+    <p class="xs mute mt8">Họ nhận một gợi ý cuộc thi, không phải tin quảng cáo. Mỗi người nhận tối đa 2 gợi ý mỗi tuần. Số người là giả lập.</p>
+    <div class="mt12">${pushed?`<div class="ok-box">Đã gửi gợi ý tới 23 người. 4 đội vừa đủ vai Tài chính.</div>`:`<button type="button" class="btn" data-act="push" style="width:100%">Gợi ý cuộc thi cho 23 người</button>`}</div>
+   </section>
+  <section class="card pad"><div class="row sb"><h2>Gói Team Fill</h2><span class="pc">Giá đề xuất, chưa kiểm chứng</span></div>
+   <p class="price mt12">990.000–1.990.000 đ <span class="small mute" style="font-weight:500">/ cuộc thi</span></p>
+   <ul class="ticks mt12"><li>${I('check')}<span>Claude đọc thể lệ, điền form và bảng vai đội cần</span></li><li>${I('check')}<span>Phễu tuyển đội từ lượt xem tới đăng ký</span></li><li>${I('check')}<span>Gợi ý cuộc thi tới người giữ vai khan hiếm, có giới hạn</span></li></ul>
+   <p class="note">Đăng cuộc thi và Role Match cho thí sinh vẫn miễn phí. Chi phí Claude ước tính dưới 0,01 USD cho một lần đọc thể lệ.</p>
+  </section>
+  <section class="card pad"><h2>Trên toàn hustly hôm nay</h2><ul class="ticks mt12">
+   <li>${I('info')}<span><b>${F.teamEmpty}/${F.team}</b> cuộc thi theo đội có pool ghép đội trống.</span></li>
+   <li>${I('info')}<span><b>${F.external}/${F.real}</b> cuộc thi nhận đăng ký qua form bên ngoài.</span></li>
+   <li>${I('info')}<span><b>${F.solo}</b> cuộc thi cá nhân vẫn hiện nút Find teammates.</span></li>
+   <li>${I('info')}<span><b>${F.mislabel}</b> tin mang nhãn loại sai rõ ràng, 5 trong số đó đang mở.</span></li>
+  </ul><p class="note">Census công khai ngày ${F.snap}, 207 tin thật sau khi bỏ 9 tin test.</p></section>
+ </div>
+ <div class="next"><button type="button" class="btn ol" data-go="9">${I('left')} ${esc(STEPS[8][1])}</button><button type="button" class="btn" data-act="restart">Xem lại từ đầu</button></div>
+ </div></div>`;
+};
+
+/* ---------- render + events ---------- */
+function animateStrength(){
+ const el=document.getElementById('sp');if(!el)return;const to=+el.dataset.to,from=parseInt(el.textContent,10);
+ if(S.strengthFrom==null||from===to){el.textContent=to+'%';return}
+ S.strengthFrom=null;hot?.snapshot(()=>S);
+ if(RM.matches){el.textContent=to+'%';return}
+ const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)))+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+}
+function render(){
+ if(!V[S.step])S.step=1;
+ app.innerHTML=V[S.step]();
+ paintBar();tickCountdown();animateStrength();
+ hot?.snapshot(()=>S);
+}
+function focusSel(sel){const el=document.querySelector(sel);if(el){el.focus({preventScroll:false})}}
+function go(n){
+ n=Math.max(1,Math.min(10,+n||1));S.step=n;document.getElementById('toast').innerHTML='';
+ if(n===3)runRulesMit();
+ if(n>=4)ensureSel();
+ if(n===5||n===6)runInvites();
+ if(n===6)runWhy();
+ render();window.scrollTo({top:0,behavior:'instant'});focusSel('h1');
+}
+function toast(t){const b=document.getElementById('toast');b.innerHTML=`<div class="toast" role="status">${esc(t)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML='',2800)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-act]');if(!t||t.disabled)return;
+ if(t.dataset.go){go(t.dataset.go);return}
+ const a=t.dataset.act;
+ if(a==='parse'){S.text=document.getElementById('paste').value;runProfile()}
+ else if(a==='sample'){S.text=SAMPLE;S.prof=null;S.profBy='';S.drafts={};S.draftBy={};S.why={};S.whyBy={};S.sel=null;render()}
+ else if(a==='rmskill'){S.prof.skills=S.prof.skills.filter(s=>s.tag!==t.dataset.tag);S.prof.main_role=topRoles(S.prof.skills)[0]||'';S.prof.secondary_role=topRoles(S.prof.skills)[1]||'';S.sel=null;render();toast('Đã bỏ '+t.dataset.tag)}
+ else if(a==='tab'){S.tab=t.dataset.tab;render()}
+ else if(a==='pick'){const id=t.dataset.id,sel=ensureSel();if(sel.includes(id))S.sel=sel.filter(x=>x!==id);else if(sel.length>=comp('mit').max-1){toast('Đội tối đa 5 người');return}else S.sel=[...sel,id];S.sent=false;render();document.querySelector(`[data-act="pick"][data-id="${id}"]`)?.focus()}
+ else if(a==='ask')toast('Đã gửi yêu cầu vào '+t.dataset.name);
+ else if(a==='redraft'){S.draftBy[t.dataset.id]='';S.drafts[t.dataset.id]='';runInvites();render()}
+ else if(a==='send'){S.sent=true;render();toast('Đã gửi '+selPeople().length+' lời mời')}
+ else if(a==='accept'){S.accepted=true;render();toast('Bạn đã vào đội')}
+ else if(a==='later')toast('Lời mời được giữ 48 giờ');
+ else if(a==='reply')toast('Prototype: phần nhắn tin chưa làm');
+ else if(a==='apply'){S.applied=true;S.accepted=true;render();toast('Đã đăng ký cả đội trên hustly')}
+ else if(a==='applySolo')toast('Bạn vẫn có thể đăng ký một mình. Đăng ký cả đội ở bước 7.');
+ else if(a==='keep'){S.kept=true;render();toast('Đã giữ đội')}
+ else if(a==='btc'){S.btc=t.dataset.k;render()}
+ else if(a==='readbtc'){S.btcText[S.btc]=document.getElementById('btc-text').value;runBtc()}
+ else if(a==='fix'){(S.btcFix[S.btc]??={})[t.dataset.f]=true;render()}
+ else if(a==='fixflag'){const f=t.dataset.f,m={type:'type',team:'team',eligibility:'elig',deadline:'dl',team_matching:'tm',submission:'reg'};const x=(S.btcFix[S.btc]??={});x['flag:'+f]=true;if(m[f])x[m[f]]=true;render()}
+ else if(a==='publish')toast('Prototype: tin không được đăng thật');
+ else if(a==='push'){S.pushed=true;render();toast('Đã gửi gợi ý tới 23 người')}
+ else if(a==='restart'){S=S0();render();window.scrollTo({top:0});focusSel('h1')}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.act==='open'){S.open=t.checked;hot?.snapshot(()=>S)}
+ else if(t.dataset.act==='task'){S.tasks[t.dataset.id]=t.checked;render();document.getElementById(t.dataset.id)?.focus()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='paste')S.text=t.value;
+ else if(t.id==='btc-text')S.btcText[S.btc]=t.value;
+ else if(t.dataset.draft){S.drafts[t.dataset.draft]=t.value;S.draftBy[t.dataset.draft]='edited'}
+ else if(t.dataset.field&&S.prof)S.prof[t.dataset.field]=t.value.slice(0,300);
+ hot?.snapshot(()=>S);
+});
+const start=d=>{if(d&&typeof d==='object'&&d.step)S=Object.assign(S0(),d);B.clear();render()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
